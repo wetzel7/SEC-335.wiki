@@ -12,6 +12,7 @@
 ### Task 1: Tech Journal Deliverables 
 * Screenshot of WinPEAS banner and initial execution
 <img width="553" height="319" alt="{2804FF5E-E5BB-48FE-829E-7B17E65F8398}" src="https://github.com/user-attachments/assets/f3bc3388-1c6f-4cb9-b47d-bf9b84af2ea3" />
+
 * Screenshot of the color-coded output summary
 <img width="571" height="126" alt="{BFC6CA07-EF58-4251-A65A-59EC77C0F1C4}" src="https://github.com/user-attachments/assets/efa1c016-6da4-4569-a7d9-d8022bda7643" />
 
