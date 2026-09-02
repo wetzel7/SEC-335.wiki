@@ -21,3 +21,10 @@
 
 * Document the command(s) used to run WinPEAS in your Tech Journal
 
+### Questions to Answer:
+
+* What hash algorithm does WinPEAS use for verification? What is the file hash?
+* What does the RED/YELLOW/GREEN color coding indicate?
+* How long did the full scan take? What factors affect scan duration?
+
+### Task 2: Setup Vulnerable VM
