@@ -28,3 +28,4 @@
 * How long did the full scan take? What factors affect scan duration?
 
 ### Task 2: Setup Vulnerable VM
+
