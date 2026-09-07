@@ -111,6 +111,7 @@ Exploit 2: Unquoted Service Path
 
 
 
+
 Exploit 3: Missing Service Binary
 
 Place missing.exe binary in C:\Program Files\Missing App\missing.exe
