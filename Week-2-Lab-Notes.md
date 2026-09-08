@@ -99,7 +99,7 @@ exploit -j
 ```
 You will need one instance per exploit port, for instance if I had one using port 4444 and another using port 5555, I would have two shells open, one for each port
 
-Exploit 1: AlwaysInstallElevated
+[Exploit 1: AlwaysInstallElevated](https://drive.google.com/file/d/18UscHYygTX2nyH2fixjIYTRiBQKbd2FY/view?usp=drive_link)
 
 Trigger the msi installer:
 
@@ -112,7 +112,7 @@ Exploit 2: Unquoted Service Path
 
 
 
-Exploit 3: Missing Service Binary
+[Exploit 3: Missing Service Binary](https://drive.google.com/file/d/1q1h3U3DywtoC6TWsowsRvztOnR4owvl6/view?usp=drive_link)
 
 Place missing.exe binary in C:\Program Files\Missing App\missing.exe
 
@@ -127,3 +127,11 @@ sessions -i (NUMBER HERE)
 
 meterpreter > shell
 ```
+
+What did you like the most about this assignment?
+
+I really enjoyed the msfvenom portions of stuff and getting to make payloads and execute them on machines. I felt I learned quite a lot about how basic windows vulnerabilities worked as well with the winPEAS reflection in task 2.
+
+What did you like the least about this assignment?
+
+I think that a lot of it was hindered by some trouble I had in task 4 with the lack of permissions to start a service. Other than that I really enjoyed the assignment!
