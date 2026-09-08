@@ -107,9 +107,9 @@ Trigger the msi installer:
 Start-Process -FilePath "msiexec.exe" -ArgumentList "/quiet /qn /i C:\Users\champuser\downloads\payload_installer.msi" -NoNewWindow -Wait
 ```
 
-Exploit 2: Unquoted Service Path 
+Exploit 2: 
 
-
+IN PROGRESS
 
 
 [Exploit 3: Missing Service Binary](https://drive.google.com/file/d/1q1h3U3DywtoC6TWsowsRvztOnR4owvl6/view?usp=drive_link)
