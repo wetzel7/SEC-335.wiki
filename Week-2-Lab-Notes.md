@@ -109,17 +109,11 @@ Trigger the msi installer:
 Start-Process -FilePath "msiexec.exe" -ArgumentList "/quiet /qn /i C:\Users\champuser\downloads\payload_installer.msi" -NoNewWindow -Wait
 ```
 
-[Exploit 2: Startup Folder](url)
+[Exploit 2: Unattended.XML](https://drive.google.com/file/d/1BjBaaHSKbnVYNZoX7go3GmxQt17qUlib/view?usp=sharing)
 
-After verifying write access in the startup folder any way you wish, move the file to the directory.
+Finding the XML file is almost the entire part of this exploit. Once you find it you can use the type command on the file path in order to print the content of the file to the shell and viola.
 
-```
-# copy to startup folder dir
-copy "C:\Users\champuser\downloads\Program.exe" `
-"$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\updater.exe
-```
-
-Then, Wait for the trigger. The payload will execute next time any user logs in.
+In this case, the XML was located at C:\Windows\Panther\Unattend\Unattended.XML. Once it's printed in the terminal we have the plaintext passwords, and can elevate our cmd prompt
 
 [Exploit 3: Missing Service Binary](https://drive.google.com/file/d/1q1h3U3DywtoC6TWsowsRvztOnR4owvl6/view?usp=drive_link)
 
