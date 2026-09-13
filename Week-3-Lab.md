@@ -47,7 +47,9 @@ Run:
 systeminfo
 ```
 
-[screenshot]
+<img width="766" height="626" alt="image" src="https://github.com/user-attachments/assets/a1b8516f-852f-4d15-962b-2661eee52468" />
+
+An attacker could use this information to check which vulnerabilities might be available for exploitation
 
 **MITRE ATT&CK:** T1082
 
@@ -58,7 +60,9 @@ Run:
 ipconfig /all
 ```
 
-[screenshot]
+<img width="653" height="476" alt="image" src="https://github.com/user-attachments/assets/6ccf8b0b-1f29-4025-8967-8be9c4e2f0a9" />
+
+Attackers could use information in this screenshot to identify network infrastructure and configuration, as well as localized subnets and nearby systems
 
 **MITRE ATT&CK:** T1016
 
@@ -69,7 +73,12 @@ Run:
 whoami /all
 ```
 
-[screenshot]
+<img width="670" height="607" alt="image" src="https://github.com/user-attachments/assets/84903ba8-4191-453f-bed5-3dda87e741d2" />
+
+
+<img width="653" height="179" alt="image" src="https://github.com/user-attachments/assets/fb4709e8-05b0-4dae-85e3-dc18cf4831e5" />
+
+This command outputs user SIDs, group memberships, and privileges, which all can be abused to determine whether the active account they're in has elevated rights. 
 
 **MITRE ATT&CK:** T1033
 
@@ -80,7 +89,9 @@ Run:
 tasklist /v
 ```
 
-[screenshot]
+<img width="970" height="531" alt="image" src="https://github.com/user-attachments/assets/671b7c53-ab52-4111-a225-b8d0f1e0d58a" />
+
+Listing processes like this could give an attacker the ability to identify security software, admin programs, active applications and other useful processes. The output could be several screens long, giving them a lot of programs to choose from
 
 **MITRE ATT&CK:** T1057
 
@@ -91,7 +102,11 @@ Run:
 netstat -ano
 ```
 
-[screenshot]
+<img width="675" height="619" alt="image" src="https://github.com/user-attachments/assets/9e3cbe60-fd08-4189-accc-a329121986cf" />
+
+The output of this command displays TCP connections, UDP endpoints, local and remote addresses plus connection states, and process IDs
+
+A connection in the screenshot is listed as an ESTABLISHED state with PID 2496 is a process associated with that connection. An attacker could use this information to ID listening services, active communications and processes that may be useful for recon or lateral movement
 
 **MITRE ATT&CK:** T1016
 
@@ -102,7 +117,10 @@ Run:
 net localgroup administrators
 ```
 
-[screenshot]
+<img width="761" height="190" alt="image" src="https://github.com/user-attachments/assets/e2bf7ad6-2e7c-4798-8079-5e7d5e14f734" />
+
+The lab vm shsows two users of the local admin group, champuser and administrator. The output also states members of the admin group have complete and unrestricted access to the computer and domain, and an attacker could use this command to ID privileged accounts.
+
 
 **MITRE ATT&CK:** T1069.001
 
@@ -113,7 +131,9 @@ Run:
 wmic path win32_logicaldisk get caption,filesystem,freespace,size,volumename
 ```
 
-[screenshot]
+<img width="800" height="62" alt="image" src="https://github.com/user-attachments/assets/aeaf368e-2ce4-408c-918e-90a570448ec3" />
+
+The VM showed a single C: NTF volume, as well as it's available free space and total size. An attacker could use this information to determine how much storage is available for collected data, temp files, and tools.
 
 **MITRE ATT&CK:** T1082
 
@@ -124,7 +144,9 @@ Run:
 powershell.exe -Command "Get-EventLog Security -InstanceId 4624 -Newest 10"
 ```
 
-[screenshot]
+<img width="942" height="222" alt="image" src="https://github.com/user-attachments/assets/4ec1fe09-09bb-423f-a0c4-13511abc87e5" />
+
+The command returns successful logon events. Event ID 4624 represents a successful windows logon, these events can expose usernames and authentication activity, and attackers could use this information to ID users who have recently logged in.
 
 **MITRE ATT&CK:** T1033 (execution method: T1059.001)
 
