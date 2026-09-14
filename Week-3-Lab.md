@@ -154,10 +154,278 @@ The command returns successful logon events. Event ID 4624 represents a successf
 
 **1. Which binary revealed the most useful information for lateral movement?**
 
+I believe netstat did. Showing established connections, listening ports, and PIDs all together gives attackers a clear path they could take to exploit what the host is talking to and what's exposed. Net.exe is very close as it flags privileges accounts, however it doesn't show network paths like netstat does.
+
 **2. Which binary's output would be most suspicious to a defender?**
+
+Wmic.exe, a depreciated program running is unusual in modern environments, especially creating processes and remote query arguments. PowerShell pulling Event ID 4624 is also suspicious, as normal users don't typically query for security logs.
 
 **3. Why might a threat actor use wmic.exe instead of PowerShell for system queries?**
 
+Mainly to avoid PowerShell logging, and any execution policy restrictions that PowerShell may trigger. Wmic also works on most systems and can be quicker for one time queries. The trade off there though is as mentioned above, wmic is deprecated so using it is a red flag and not very stealthy.
+
+## Task 3 - Execution, Download, and Defense Evasion
+ 
+Create a temporary working directory:
+```
+mkdir C:\temp
+```
+ 
+### 1. certutil.exe
+ 
+```
+echo Harmless Certutil LOLBin demonstration > C:\temp\certutil-original.txt
+certutil.exe -encode C:\temp\certutil-original.txt C:\temp\certutil-encoded.txt
+del C:\temp\certutil-original.txt
+certutil.exe -decode C:\temp\certutil-encoded.txt C:\temp\certutil-decoded.txt
+type C:\temp\certutil-decoded.txt
+```
+ 
+[screenshot]
+ 
+**Why this technique evades detection:**
+ 
+[your explanation]
+ 
+**MITRE ATT&CK:** T1140
+ 
+Clean up:
+```
+del C:\temp\certutil-encoded.txt
+del C:\temp\certutil-decoded.txt
+```
+ 
+### 2. PowerShell.exe
+ 
+```
+powershell.exe -Command "Invoke-WebRequest -Uri 'https://www.example.com/' -OutFile 'C:\temp\powershell-demo.html'"
+dir C:\temp\powershell-demo.html
+```
+ 
+[screenshot]
+ 
+**Why this technique evades detection:**
+ 
+[your explanation]
+ 
+**MITRE ATT&CK:** T1059.001 (related: T1105)
+ 
+Clean up:
+```
+del C:\temp\powershell-demo.html
+```
+ 
+### 3. wmic.exe
+ 
+```
+wmic process call create "cmd.exe /c echo Harmless WMIC LOLBin demonstration > C:\temp\wmic-demo.txt"
+type C:\temp\wmic-demo.txt
+```
+ 
+[screenshot]
+ 
+**Why this technique evades detection:**
+ 
+[your explanation]
+ 
+**MITRE ATT&CK:** T1047
+ 
+Clean up:
+```
+del C:\temp\wmic-demo.txt
+```
+ 
+### 4. cmd.exe
+ 
+```
+cmd.exe /c "echo Harmless CMD LOLBin demonstration > C:\temp\cmd-demo.txt"
+type C:\temp\cmd-demo.txt
+```
+ 
+[screenshot]
+ 
+**Why this technique evades detection:**
+ 
+[your explanation]
+ 
+**MITRE ATT&CK:** T1059.003
+ 
+Clean up:
+```
+del C:\temp\cmd-demo.txt
+```
+ 
+### 5. vssadmin.exe
+ 
+```
+vssadmin list shadows
+```
+ 
+[screenshot]
+ 
+**Why this technique evades detection:**
+ 
+[your explanation]
+ 
+**MITRE ATT&CK:** T1006
+ 
+### 6. netsh.exe
+ 
+Open Command Prompt as Administrator.
+ 
+```
+netsh interface portproxy add v4tov4 listenaddress=127.0.0.1 listenport=9999 connectaddress=127.0.0.1 connectport=80
+netsh interface portproxy show v4tov4
+```
+ 
+[screenshot]
+ 
+**Why this technique evades detection:**
+ 
+[your explanation]
+ 
+**MITRE ATT&CK:** T1090 (related: T1112)
+ 
+Remove the rule:
+```
+netsh interface portproxy delete v4tov4 listenaddress=127.0.0.1 listenport=9999
+netsh interface portproxy show v4tov4
+```
+ 
+### Tech Journal Submission
+ 
+For each of the 6 LOLBins, include:
+1. The exact command you ran
+2. A screenshot of YOUR output
+3. An explanation of why this technique evades detection
+4. The MITRE ATT&CK technique ID
+### Task 3 Questions
+ 
+**1. Which LOLBin can download files without triggering typical firewall alerts?**
+ 
+**2. How can regsvr32.exe execute code without writing files to disk?**
+ 
+**3. Why is msbuild.exe dangerous in environments with .NET installed?**
+ 
 ---
+ 
+## Task 4 - LOLBin Detection and Threat Report
+ 
+### Part A - Install and Configure Sysmon
+ 
+```
+mkdir C:\Sysmon
+```
+ 
+Place `Sysmon64.exe` inside `C:\Sysmon`.
+ 
+Download the SwiftOnSecurity Sysmon configuration:
+```
+powershell.exe -Command "Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml' -OutFile 'C:\Sysmon\sysmonconfig-export.xml'"
+```
+ 
+Verify:
+```
+dir C:\Sysmon\sysmonconfig-export.xml
+```
+ 
+Open Command Prompt as Administrator.
+```
+cd C:\Sysmon
+Sysmon64.exe -accepteula -i C:\Sysmon\sysmonconfig-export.xml
+Sysmon64.exe -c
+```
+ 
+Verify the Sysmon event log exists:
+```
+wevtutil el | findstr /i sysmon
+```
+ 
+Expected log: `Microsoft-Windows-Sysmon/Operational`
+ 
+### Generate Sysmon Process Creation Events
+ 
+After Sysmon is installed, run:
+```
+systeminfo
+whoami /all
+tasklist /v
+wmic path win32_logicaldisk get caption,filesystem,freespace,size,volumename
+powershell.exe -Command "Get-Date"
+```
+ 
+### View the Events
+ 
+Open Event Viewer:
+```
+eventvwr.msc
+```
+ 
+Navigate to: Applications and Services Logs > Microsoft > Windows > Sysmon > Operational
+ 
+Filter Current Log for Event ID `1`.
+ 
+### PowerShell.exe Detection
+ 
+[screenshot]
+ 
+### systeminfo.exe Detection
+ 
+[screenshot]
+ 
+### whoami.exe Detection
+ 
+[screenshot]
+ 
+### tasklist.exe Detection
+ 
+[screenshot]
+ 
+### wmic.exe Detection
+ 
+[screenshot]
+ 
+### LOLBin Detection Script
+ 
+Create `C:\temp\Detect-LOLBins.ps1`:
+ 
+```powershell
+[paste your detection script]
+```
+ 
+Run:
+```
+powershell.exe -File C:\temp\Detect-LOLBins.ps1
+```
+ 
+[screenshot]
+ 
+---
+ 
+### Threat Report
+ 
+#### Executive Summary
+ 
+#### LOLBin Documentation
+ 
+#### Execution Evidence
+ 
+#### Detection Recommendations
+ 
+#### Mitigation Recommendations
+ 
+### Tech Journal Submission
+ 
+Submit your detection script with comments explaining each rule. Submit your threat report formatted for a technical audience (SOC analysts, incident responders).
+ 
+### Task 4 Questions
+ 
+**1. Which LOLBin would be hardest to detect with standard logging?**
+ 
+**2. What is the trade-off between blocking LOLBin execution and breaking legitimate system functionality?**
+ 
+**3. How would you prioritize which LOLBins to monitor first?**
+ 
+
 
 > Formatted with Claude
