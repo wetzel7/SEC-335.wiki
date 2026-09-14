@@ -294,10 +294,12 @@ netsh interface portproxy show v4tov4
 ```
  
 <img width="974" height="212" alt="image" src="https://github.com/user-attachments/assets/d2bcc468-5dff-4aa2-ad55-53c0889d32f4" />
- 
+
+ Both addresses are localhost, so the demonstration remains inside the VM.
+
 **Why this technique evades detection:**
- 
-[your explanation]
+
+Volt Typhoon abused Netsh PortProxy functionality to redirect traffic through compromised systems. Because the forwarding is handled through a trusted Windows networking utility, it can blend into legitimate administration.
  
 **MITRE ATT&CK:** T1090 (related: T1112)
  
@@ -307,20 +309,20 @@ netsh interface portproxy delete v4tov4 listenaddress=127.0.0.1 listenport=9999
 netsh interface portproxy show v4tov4
 ```
  
-### Tech Journal Submission
- 
-For each of the 6 LOLBins, include:
-1. The exact command you ran
-2. A screenshot of YOUR output
-3. An explanation of why this technique evades detection
-4. The MITRE ATT&CK technique ID
+
 ### Task 3 Questions
  
 **1. Which LOLBin can download files without triggering typical firewall alerts?**
- 
+
+ bitsadmin.exe can use legitimate windows background intelligent transfer service to perform background downloads. BITS is usually used for legitimate downloads and updates, so the network traffic can blend into expected activity.
+
 **2. How can regsvr32.exe execute code without writing files to disk?**
  
+regsvr32.exe can be used to retrieve and execute remotely hosted scriptlet content using legitimate windows components, the script can be processed without being saved first as a normal exe file, which reduces file based artifacts. regsvr32 is mentioned in the two advisories used for the lab, and the answer for this question covers broader lolbin behavior 
+
 **3. Why is msbuild.exe dangerous in environments with .NET installed?**
+
+msbuild.exe is a legitimate microsoft build utility that has the ability to process project files containing executable build logic including inline .net code. it allows code to execute through a trusted microsoft signed program instead of a suspicious exe file. msbuild is also not discussed in the two advisories uesd for this lab.
  
 ---
  
