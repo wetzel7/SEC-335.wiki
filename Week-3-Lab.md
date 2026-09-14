@@ -334,7 +334,7 @@ msbuild.exe is a legitimate microsoft build utility that has the ability to proc
 mkdir C:\Sysmon
 ```
  
-Place `Sysmon64.exe` inside `C:\Sysmon`.
+Download and Place `Sysmon64.exe` inside `C:\Sysmon`.
  
 Download the SwiftOnSecurity Sysmon configuration:
 ```
@@ -346,6 +346,8 @@ Verify:
 dir C:\Sysmon\sysmonconfig-export.xml
 ```
  
+<img width="681" height="133" alt="{DDC74CB4-73AE-4721-8A8E-8BDDDBEB4CF2}" src="https://github.com/user-attachments/assets/04482f69-0a51-42a2-ab24-7edd48f5ab53" />
+
 Open Command Prompt as Administrator.
 ```
 cd C:\Sysmon
@@ -358,6 +360,8 @@ Verify the Sysmon event log exists:
 wevtutil el | findstr /i sysmon
 ```
  
+<img width="254" height="51" alt="{F62823C3-6198-47D0-8AFE-5AF398370202}" src="https://github.com/user-attachments/assets/fe0d27e0-90b1-4b9e-9d83-109dcbdff306" />
+
 Expected log: `Microsoft-Windows-Sysmon/Operational`
  
 ### Generate Sysmon Process Creation Events
@@ -384,23 +388,23 @@ Filter Current Log for Event ID `1`.
  
 ### PowerShell.exe Detection
  
-[screenshot]
+<img width="575" height="553" alt="{B458B231-FA98-455D-BDCC-15D27DC26A8A}" src="https://github.com/user-attachments/assets/443c3042-b597-426a-9cce-5aab64c2c10b" />
  
 ### systeminfo.exe Detection
  
-[screenshot]
+<img width="617" height="449" alt="{78A09D99-A678-4E71-9CEE-4B910308A1BB}" src="https://github.com/user-attachments/assets/387f6cba-48c9-46c8-a7d7-07c568f7c697" />
  
 ### whoami.exe Detection
  
-[screenshot]
+<img width="591" height="431" alt="{82EC7962-081F-4EBD-BB2D-F6CA2DAD87C1}" src="https://github.com/user-attachments/assets/654a5bdc-8661-4b21-9a60-1e48c3ef56be" />
  
 ### tasklist.exe Detection
  
-[screenshot]
+<img width="603" height="477" alt="{920A0105-C930-4A1A-9D4C-89FC9FCF5D31}" src="https://github.com/user-attachments/assets/1baa82f9-165a-442f-b4a8-b7e855eb5e0a" />
  
 ### wmic.exe Detection
  
-[screenshot]
+<img width="581" height="470" alt="{51CF3C27-5F1B-493F-9D24-3BA874284B5E}" src="https://github.com/user-attachments/assets/39b1b749-1406-4c8d-9e49-5149bb77cfd2" />
  
 ### LOLBin Detection Script
  
