@@ -181,11 +181,13 @@ certutil.exe -decode C:\temp\certutil-encoded.txt C:\temp\certutil-decoded.txt
 type C:\temp\certutil-decoded.txt
 ```
  
-[screenshot]
+<img width="830" height="290" alt="image" src="https://github.com/user-attachments/assets/ef40886a-00c5-43cf-8652-8984d68d0214" />
  
 **Why this technique evades detection:**
  
-[your explanation]
+Certutil is a legitimate Microsoft certificate utility, but its ability to encode and decode files can also be abused.
+
+Using a trusted Windows binary allows encoded information to be decoded without installing a separate decoding program.
  
 **MITRE ATT&CK:** T1140
  
@@ -202,11 +204,12 @@ powershell.exe -Command "Invoke-WebRequest -Uri 'https://www.example.com/' -OutF
 dir C:\temp\powershell-demo.html
 ```
  
-[screenshot]
+<img width="970" height="235" alt="image" src="https://github.com/user-attachments/assets/e427a2da-6e98-4f9a-ad36-5a113ace13d2" />
  
 **Why this technique evades detection:**
+
+Using this command PowerShell can retrieve files over HTTP without requiring a separately download program, and because PowerShell is built into Windows and commonly used for legitimate administration, malicious commands may blend into normal activity.
  
-[your explanation]
  
 **MITRE ATT&CK:** T1059.001 (related: T1105)
  
@@ -222,11 +225,15 @@ wmic process call create "cmd.exe /c echo Harmless WMIC LOLBin demonstration > C
 type C:\temp\wmic-demo.txt
 ```
  
-[screenshot]
+<img width="979" height="325" alt="image" src="https://github.com/user-attachments/assets/4cd0a9ad-8748-4154-a259-1c7eaba380a7" />
  
 **Why this technique evades detection:**
  
-[your explanation]
+WMIC created a new cmd.exe process which wrote the harmless text file.
+
+A threat actor can use WMI to execute commands using built-in Windows management infrastructure instead of introducing a separate execution program.
+
+The Volt Typhoon advisory documents WMIC process creation being used to launch ntdsutil.exe.
  
 **MITRE ATT&CK:** T1047
  
@@ -242,11 +249,11 @@ cmd.exe /c "echo Harmless CMD LOLBin demonstration > C:\temp\cmd-demo.txt"
 type C:\temp\cmd-demo.txt
 ```
  
-[screenshot]
+<img width="769" height="108" alt="image" src="https://github.com/user-attachments/assets/51e4ba54-3759-4331-92d5-70b9c6459827" />
  
 **Why this technique evades detection:**
  
-[your explanation]
+CMD is the built-in Windows command interpreter, and because it is usually present on Windows systems and is often used by legitimate software and administrators, simply seeing cmd.exe execute does not automatically indicate malicious activity.
  
 **MITRE ATT&CK:** T1059.003
  
@@ -257,15 +264,23 @@ del C:\temp\cmd-demo.txt
  
 ### 5. vssadmin.exe
  
+Run the following command to inspect existing shadow copies without changing the system:
+
 ```
 vssadmin list shadows
 ```
+
+Vssadmin manages the Windows Volume Shadow Copy Service.
+
+Volt Typhoon abused this shadow-copy functionality to access copies of files such as NTDS.dit, which is normally locked while Active Directory is running.
+
+The advisory shows the actor using:
+```
+vssadmin create shadow /for=C:
+```
+
+<img width="1081" height="333" alt="image" src="https://github.com/user-attachments/assets/bc24c1a2-5389-4461-90f1-4084e5d7d645" />
  
-[screenshot]
- 
-**Why this technique evades detection:**
- 
-[your explanation]
  
 **MITRE ATT&CK:** T1006
  
@@ -278,7 +293,7 @@ netsh interface portproxy add v4tov4 listenaddress=127.0.0.1 listenport=9999 con
 netsh interface portproxy show v4tov4
 ```
  
-[screenshot]
+<img width="974" height="212" alt="image" src="https://github.com/user-attachments/assets/d2bcc468-5dff-4aa2-ad55-53c0889d32f4" />
  
 **Why this technique evades detection:**
  
