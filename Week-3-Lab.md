@@ -567,11 +567,15 @@ Submit your detection script with comments explaining each rule. Submit your thr
 ### Task 4 Questions
  
 **1. Which LOLBin would be hardest to detect with standard logging?**
+
+vssadmin.exe list shadows (or similar shadow copy enumeration) is a strong candidate. Standard Windows logging with only default auditing enabled often does not capture command line arguments at all, so even if the process creation event fires, the analyst sees that vssadmin ran but not what it was asked to do. It is also a completely routine backup and recovery operation, so it rarely appears on any default watchlist, and there is no network or file-write artifact to correlate against.
  
 **2. What is the trade-off between blocking LOLBin execution and breaking legitimate system functionality?**
+
+Every LOLBin discussed in this lab is also core Windows administrative tooling. Blocking wmic.exe breaks a huge amount of legitimate remote management and inventory scripting. Blocking netsh.exe breaks routine firewall and interface configuration. Blocking powershell.exe breaks most modern IT automation outright. So the trade off is availability versus attack surface. The more aggressively you restrict or disable these binaries, the more you push administrators toward workarounds that can end up weakening security in a different way, and you risk breaking scheduled tasks, monitoring agents, or deployment tooling that quietly depend on them.
  
 **3. How would you prioritize which LOLBins to monitor first?**
  
-
+I would make a priority list taking into account impact and rarity of legitimate use. Ntdsutil.exe and vssadmin.exe first on the list, because both can expose domain creds through NTDS.dit access and rarely run outside of maintenance. Next powershell.exe and wmic.exe, the execution tools that see heavy use that is often legitimate, however that means that detection must rely on command line context rather than presence itself. after than come the unusual and baseline discovery tools, netsh.exe and certutil.exe, followed by whoami.exe, systeminfo.exe, and tasklist.exe. The overall logic is to prioritize by: what an attacker gains, credential access first, then execution, then network manipulation, then reconnaissance, rather than by how often a binary appears in advisories.
 
 > Formatted with Claude
