@@ -411,7 +411,80 @@ Filter Current Log for Event ID `1`.
 Create `C:\temp\Detect-LOLBins.ps1`:
  
 ```powershell
-[paste your detection script]
+# LOLBin Detection Script - Sysmon Event ID 1
+
+$LogName = "Microsoft-Windows-Sysmon/Operational"
+
+$Rules = @{
+
+    # System discovery: identifies OS/host details.
+    "systeminfo.exe" = "T1082 - System Information Discovery"
+
+    # User discovery: identifies current account and security context.
+    "whoami.exe" = "T1033 - System Owner/User Discovery"
+
+    # Process discovery: inventories running processes.
+    "tasklist.exe" = "T1057 - Process Discovery"
+
+    # WMI execution/discovery: flags WMIC process creation and queries.
+    "wmic.exe" = "T1047 - Windows Management Instrumentation"
+
+    # Script execution: flags PowerShell process creation.
+    "powershell.exe" = "T1059.001 - PowerShell"
+
+    # Decode behavior: flags Certutil execution for review of arguments.
+    "certutil.exe" = "T1140 - Deobfuscate/Decode Files or Information"
+
+    # Native command execution: flags Windows Command Shell activity.
+    "cmd.exe" = "T1059.003 - Windows Command Shell"
+
+    # Shadow-copy/direct-volume behavior: flags Vssadmin usage.
+    "vssadmin.exe" = "T1006 - Direct Volume Access"
+
+    # Proxy/network modification behavior: flags Netsh execution.
+    "netsh.exe" = "T1090 - Proxy"
+}
+
+# Read Sysmon process-creation events.
+# ErrorAction prevents failure when no matching events exist.
+
+$Events = Get-WinEvent -FilterHashtable @{
+    LogName = $LogName
+    Id      = 1
+} -ErrorAction SilentlyContinue
+
+if (-not $Events) {
+    Write-Host "No Sysmon Event ID 1 process creation events were found."
+    exit
+}
+
+foreach ($Event in $Events) {
+
+    # Convert the event to XML so individual Sysmon fields can be read.
+    $Xml = [xml]$Event.ToXml()
+
+    $Data = @{}
+
+    foreach ($Field in $Xml.Event.EventData.Data) {
+        $Data[$Field.Name] = $Field.'#text'
+    }
+
+    $Binary = [System.IO.Path]::GetFileName($Data["Image"]).ToLower()
+
+    # Display the event if the executable matches one of the rules.
+    if ($Rules.ContainsKey($Binary)) {
+
+        [PSCustomObject]@{
+            Time        = $Event.TimeCreated
+            LOLBin      = $Binary
+            MITRE       = $Rules[$Binary]
+            User        = $Data["User"]
+            Image       = $Data["Image"]
+            CommandLine = $Data["CommandLine"]
+            ParentImage = $Data["ParentImage"]
+        }
+    }
+}
 ```
  
 Run:
@@ -419,6 +492,20 @@ Run:
 powershell.exe -File C:\temp\Detect-LOLBins.ps1
 ```
  
+The script searches Sysmon Event ID 1 process-creation events and compares each executable against the LOLBin list.
+
+For matching processes it displays:
+
+*     Time
+*     LOLBin
+*     MITRE ATT&CK mapping
+*     User
+*     Image path
+*     Command line
+*     Parent image
+
+
+
 [screenshot]
  
 ---
@@ -427,13 +514,48 @@ powershell.exe -File C:\temp\Detect-LOLBins.ps1
  
 #### Executive Summary
  
+Living off the land binaries are legitimate, pre-installed Windows utilities that attackers can repurpose for malicious purposes. Since these tools already exist on the system and are trusted by both users and security software, their use often blends in with normal administrative activity, letting attackers avoid deploying custom malware. This lab examined activity attributed to Volt Typhoon, which relied on native utilities such as WMIC, PowerShell, Netsh, Certutil, and Ntdsutil. Because these tools have entirely legitimate uses, their presence in logs is not inherently suspicious; defenders must instead evaluate the surrounding context, including command line arguments, parent processes, the user account involved, and network activity
+
 #### LOLBin Documentation
  
+Task 1 documents each selected LOLBin, including:
+
+* Full executable path
+* Legitimate purpose
+* Abuse method
+* MITRE ATT&CK mapping
+
 #### Execution Evidence
+
+Task 2 covers discovery and reconnaissance commands along with screenshots of the resulting output. Task 3 demonstrates benign execution, file download, encoding/decoding, shadow copy inspection, and network traffic forwarding. Task 4 provides Sysmon Event ID 1 evidence capturing execution of the following binaries:
+
+* PowerShell
+* Systeminfo
+* Whoami
+* Tasklist
+* WMIC
  
 #### Detection Recommendations
+
+Organizations should enable detailed process creation logging so suspicious LOLBin activity can be identified. Sysmon Event ID 1 records process creation and captures useful information such as:
+
+* Process image
+* Command line
+* User
+* Parent process
+* Hashes
+
+Windows Security Event ID 4688 should also be enabled through Audit Process Creation, with command line logging turned on. WMI and PowerShell logging deserve particular attention, since both offer significant execution capability. Rather than alerting simply because a legitimate binary executed, detection should focus on the specific command run and the context surrounding it. Activity that warrants closer investigation includes:
+
+* wmic.exe spawning cmd.exe
+* PowerShell retrieving content from a remote source
+* netsh.exe creating PortProxy rules
+* vssadmin.exe accessing shadow copy information
  
 #### Mitigation Recommendations
+
+Application allowlisting combined with least privilege policies can limit unnecessary use of high risk LOLBins while still preserving required administrative functionality. PowerShell, WMI, command line, and Sysmon logging should all be enabled and forwarded to a centralized logging platform. Group Policy can be configured to enforce process creation auditing and command line logging. High risk utilities including Ntdsutil, WMIC, Certutil, Vssadmin, and Netsh should be monitored for unusual arguments, users, parent processes, execution locations, and network destinations. These utilities should not be blocked outright in every environment, since legitimate Windows administration frequently depends on them.
+
  
 ### Tech Journal Submission
  
