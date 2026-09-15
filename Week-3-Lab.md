@@ -496,18 +496,21 @@ The script searches Sysmon Event ID 1 process-creation events and compares each 
 
 For matching processes it displays:
 
-*     Time
-*     LOLBin
-*     MITRE ATT&CK mapping
-*     User
-*     Image path
-*     Command line
-*     Parent image
+* Time
+* LOLBin
+* MITRE ATT&CK mapping
+* User
+* Image path
+* Command line
+* Parent image
 
 
 
-[screenshot]
+<img width="949" height="510" alt="image" src="https://github.com/user-attachments/assets/dae6d897-252a-44bb-8549-310b63808dba" />
  
+
+<img width="988" height="545" alt="image" src="https://github.com/user-attachments/assets/12a35dee-9734-4248-9a9b-7206fe5fc38c" />
+
 ---
  
 ### Threat Report
