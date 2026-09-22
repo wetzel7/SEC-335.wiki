@@ -347,7 +347,7 @@ SAVE_DIR = "/home/kali/Desktop/smtp_exfil/"
 os.makedirs(SAVE_DIR, exist_ok=True)
 
 # Read the captured SMTP output
-with open('/home/kali/Desktop/smtp_capture.txt', 'r') as f:
+with open('/tmp/smtp_capture.txt', 'r') as f:
     content = f.read()
 
 # Extract the email content between DATA markers
