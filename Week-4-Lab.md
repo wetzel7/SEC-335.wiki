@@ -336,7 +336,7 @@ Install and start SMTP server on kali:
 # installing
 sudo apt install python3-aiosmtpd -y
 
-# This command will appear to hang and won't output anything, leave the terminal window open and running and use a different instance
+# This command will appear to hang and won't output anything, leave the terminal window open and running and use a different instance. Once you have sent the email and waited roughly 45 seconds, cancel the program in order to get your files. Any sooner and you run the risk of corrupting the data.
 sudo python3 -m aiosmtpd -n -l 0.0.0.0:25 > /tmp/smtp_capture.txt
 ```
 
@@ -393,7 +393,7 @@ sudo python3 /tmp/extract_smtp.py
 <img width="582" height="200" alt="image" src="https://github.com/user-attachments/assets/41c14dfc-b5a1-4aa4-91c9-475c51392158" />
 
 
-[Video Demo](url)
+[Video Demo](https://drive.google.com/file/d/17ne6PH2yUbpcjaHgMlpUlYRDqXTnAaq4/view?usp=sharing)
 
 ### HTTP
 
@@ -428,7 +428,7 @@ Verify the files landed on Kali
 ## Reflection
 
 **1. What did you like the most about this exercise?**
-[Answer]
+I really enjoyed the self exploration aspect of it. Allowing us to go explore lolbins, exfiltration methods that aren't seen as often as some regularly used ones, I really enjoyed that.
 
 **2. What did you like the least about this exercise?**
-[Answer]
+Definitely task 1, while it was fun finding lolbins to use it was a bit repetitive to find and take note of them, while I feel the rest of the exercise was very hands on.
