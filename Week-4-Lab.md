@@ -136,30 +136,36 @@ systeminfo > C:\temp\12_system_information.txt 2>&1
 
 For each: command + flags, what it gathers, why an attacker wants it.
 
-**LOLBin 1: [name]**
-- Command: `...`
-- Gathers: ...
-- Attacker value: ...
+**1.** 
+- LOLBin: `cmdkey`
+- Command: `cmdkey /list > C:\temp\13_cmdkey_credentials.txt 2>&1`
+- Information gathered: Stored Windows credentials, domain accounts, and saved network passwords stored in the Windows Credential Manager
+- Attacker value: Identifies cached credentials and generic target servers that can be reused for privilege escalation or lateral movement without triggering password spray alerts.
 
-**LOLBin 2: [name]**
-- Command: `...`
-- Gathers: ...
-- Attacker value: ...
+**2.** 
+- LOLBin: `wmic`
+- Command: `wmic qfe list brief > C:\temp\14_installed_patches.txt 2>&1`
+- Information gathered: Installed Quick Fix Engineering (QFE) Windows updates, hotfixes, and patch dates
+- Attacker value: Reveals missing security updates and patch levels to target known privilege escalation vulnerabilities (e.g., specific kernel exploits).
 
-**LOLBin 3: [name]**
-- Command: `...`
-- Gathers: ...
-- Attacker value: ...
+**3.** 
+- LOLBin: `nltest`
+- Command: `nltest /dclist: > C:\temp\15_domain_controllers.txt 2>&1`
+- Information gathered: List of active Domain Controllers across the Active Directory domain environment
+- Attacker value: Highlights key Active Directory infrastructure targets for Kerberoasting, AS-REP roasting, or domain controller targeting.
 
-**LOLBin 4: [name]**
-- Command: `...`
-- Gathers: ...
-- Attacker value: ...
+**4.** 
+- LOLBin: `driverquery`
+- Command: `driverquery /v > C:\temp\16_installed_drivers.txt 2>&1`
+- Information gathered: Installed device drivers, display names, driver types, and running status
+- Attacker value: Identifies third-party kernel drivers vulnerable to Bring Your Own Vulnerable Driver (BYOVD) attacks or security software drivers (EDR/AV) that need to be bypassed.
 
-**LOLBin 5: [name]**
-- Command: `...`
-- Gathers: ...
-- Attacker value: ...
+**5.** 
+- LOLBin: `reg`
+- Command: `reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run > C:\temp\17_user_startup.txt 2>&1`
+- Information gathered: Registry keys configured to automatically run applications upon user logon
+- Attacker value: Discovers current persistence mechanisms on the machine and identifies potential binary hijacking or permission weak points in existing startup tasks.
+
 
 ### Compression — All 4 Tools
 
@@ -168,28 +174,28 @@ Compress all Task 1 output files into one archive using each tool below, with a 
 **7-Zip (command-line)**
 
 ```powershell
-# 7z command
+& "C:\Program Files\7-Zip\7z.exe" a C:\temp\enum_stage1.7z C:\temp\*.txt
 ```
-<img width="XXX" height="XXX" alt="7-Zip archive creation" src="" />
+<img width="719" height="224" alt="image" src="https://github.com/user-attachments/assets/7e79438d-2aae-42a7-8a02-3fa93ba4b10b" />
 
 **tar (native Windows)**
 
 ```powershell
-# tar command
+tar -czvf C:\temp\enum_stage2.tar.gz -C C:\temp\ 01_user_groups_privileges.txt 02_running_processes.txt 03_network_connections.txt 04_running_services.txt 05_local_users.txt 06_local_groups.txt 07_administrators.txt 08_network_configuration.txt 09_firewall_policies.txt 10_arp_table.txt 11_smb_sessions.txt 12_system_information.txt
 ```
 <img width="XXX" height="XXX" alt="tar archive creation" src="" />
 
 **PowerShell Compress-Archive**
 
 ```powershell
-# Compress-Archive command
+Compress-Archive -Path C:\temp\*.txt -DestinationPath C:\temp\enum_stage3.zip
 ```
 <img width="XXX" height="XXX" alt="Compress-Archive output" src="" />
 
 **makecab**
 
 ```powershell
-# makecab command
+makecab /D CabinetName1=enum_stage4.cab /D DiskDirectoryTemplate=C:\temp\ C:\temp\01_user_groups_privileges.txt C:\temp\enum_stage4.cab
 ```
 <img width="XXX" height="XXX" alt="makecab output" src="" />
 
