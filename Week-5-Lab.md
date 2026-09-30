@@ -142,8 +142,7 @@ sessions -i <SESSION_ID>
 <img width="" height="" alt="image" src="" />
 >TODO: caption (Meterpreter session established — required deliverable #3)
 
-**Video (required deliverable #3 — Meterpreter session being established in Metasploit):**
-<!-- paste video embed/link here -->
+[**Video: Showing sessions**](https://drive.google.com/file/d/1LZInDg9T5Q0nfRAi0srhopMIZyLCQ3O5/view?usp=sharing)
  
 ### Explanation: How this macro achieves code execution
  
@@ -429,19 +428,19 @@ Once an attacker has valid credentials — whether from phishing, credential dum
 ### Questions to Answer
  
 1. How does an RDP session differ from a Meterpreter session in terms of attacker capabilities?
-   RDP provides a full graphical desktop — mouse, keyboard, clipboard, GUI applications, file explorer — functionally identical to sitting at the machine, but it's harder to script or automate across many hosts and it creates a visible interactive logon session the legitimate user could notice. Meterpreter is a programmatic, memory-resident agent: no GUI is rendered to the attacker, but it's highly scriptable, supports automated post-exploitation modules, can run in the background without an interactive desktop session, and is generally easier to chain across multiple compromised hosts at once.
+   RDP provides a full graphical desktop identical to sitting at the machine, but it's harder to script or automate across many hosts and it creates a visible interactive logon session the legitimate user could notice. Meterpreter has no GUI is rendered to the attacker, but it's scriptable, supports automated post exploit modules, can run in the background without an interactive desktop session, and is easier to chain across multiple compromised hosts at once.
 2. Why is RDP a preferred method for attackers who want to interact with a graphical environment?
-   Some tasks are simply faster or only possible with a GUI — browsing an unfamiliar file structure, using GUI-only internal tools, interacting with visual dashboards, or navigating software that has no scriptable interface. RDP gives the attacker the exact same experience a legitimate user or admin has, without needing to translate every action into a command-line equivalent.
+   Some tasks are simply faster or only possible with a GUI, browsing an unfamiliar file structure, using GUI only internal tools, interacting with visual dashboards, or navigating software that has no scriptable interface. RDP gives the attacker the exact same experience a legitimate user or admin has, without needing to translate every action into a cli equivalent.
 3. What network monitoring indicators would suggest unauthorized RDP access?
-   Logons at unusual hours or from unfamiliar source IPs/geolocations, a spike in failed RDP authentication attempts (possible brute forcing), one account authenticating via RDP to many different hosts in a short window (a lateral-movement pattern), RDP connections immediately following another suspicious event like a phishing click, inbound port 3389 traffic from unexpected internal subnets or external addresses, and Windows Event ID 4624 logon type 10 (RemoteInteractive) entries tied to accounts that don't normally use RDP.
+   Logons at unusual hours or from unfamiliar source IPs, a spike in failed RDP authentication attempts (possible brute forcing), one account authenticating via RDP to many different hosts in a short window, RDP connections immediately following another suspicious event like a phishing click, inbound port 3389 traffic from unexpected internal subnets or external addresses, and Windows Event ID 4624 logon type 10 (RemoteInteractive) entries tied to accounts that don't normally use RDP.
 4. How can organizations restrict RDP access to reduce the attack surface?
-   Disable RDP on hosts that don't need it; never expose RDP directly to the internet — require a VPN or RDP Gateway/jump host first; enforce Network Level Authentication (NLA); require multi-factor authentication for RDP logons; restrict allowed source IPs via firewall rules to known management ranges; enforce strong, unique passwords and account lockout policies; and actively monitor/alert on RDP logon events, especially for privileged accounts.
+   Disable RDP on hosts that don't need it; never expose RDP directly to the internet, require a VPN or RDP Gateway/jump box first, require mfa for RDP logons; restrict allowed source IPs via firewall rules to known management ranges; enforce strong, unique passwords and account lockout policies; and actively monitor/alert on RDP logon events, especially for privileged accounts.
 ---
  
 ## Reflection
  
 1. What did you like the most about this exercise?
-   TODO
+   I really enjoyed the active view of how information reconnaissance is done with the lolbins we researched, as well as being able to go through the motions multiple times in order to get the process down pat.
 2. What did you like the least about this exercise?
-   TODO
+   I think the first two parts worked the least for me, I just had a lot of trouble and in perspective to the other two parts which I found quite easy it just wasn't as enjoyable
  
