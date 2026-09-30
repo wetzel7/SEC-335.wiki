@@ -245,11 +245,15 @@ Demonstrate the backdoored application still performs its normal function (e.g.,
 ### Questions to Answer
  
 1. Why is it difficult for antivirus software to detect backdoored executables?
+
 Traditional AV relies heavily on signature matching against known malicious file hashes and byte patterns. Because msfvenom can regenerate a payload with a different template, encoder, or padding on every build, the resulting file's hash and byte content are unique each time, so signatures trained on previous samples don't match. The payload also executes inside an otherwise legitimate binary, which can pass soft checks that AV engines partly rely on. Detection improves with dynamic/behavioral EDR that watches for the process spawning a second thread that opens a network connection, but static file scanning alone is often insufficient.
+
 2. How could an attacker distribute a backdoored executable at scale?
+
 Common ways include hosting the trojanized file on a fake download site made to rank in search results (SEO poisoning), advertising that redirects users to a malicious download link, compromising a legitimate software vendor's website or update/build server, seeding it on torrent sites as "cracked" software, or mass emailing it as a phishing attachment or link.
 
 3. What is the risk of using unsigned or unverified software from third-party sources?
+
 There's no cryptographic guarantee that the file came from the actual vendor or hasn't been modified in transit/at rest, so it could already be backdoored before the user ever downloads it. Unsigned software also won't reliably receive vendor security patches, and shifts all trust onto the download source itself, which may have no accountability if it turns out to be malicious or compromised.
 ---
  
@@ -380,12 +384,19 @@ run
 ### Questions to Answer
  
 1. Why would you use reverse_https instead of reverse_tcp?
+
 reverse_https wraps the C2 traffic in TLS encrypted HTTPS, which is one of the most common protocols on any network and blends in with ordinary web browsing. A raw reverse_tcp connection is plaintext and uses no standard application layer protocol, making it far easier for network monitoring, IDS/IPS, and packet inspection to flag as weird. The encryption also hides the content of the C2 traffic from anyone doing basic packet capture analysis.
+
 2. Why is using a non-default port important for operational security?
+
    Port 4444 is Metasploit's default listener port, and it's specifically called out in threat hunting playbooks, IDS signatures, and SOC detection rules as a strong indicator of Metasploit activity. Choosing an uncommon or web traffic adjacent port (like 443 or 8443) avoids an easy Identification and makes the traffic look more like legitimate outbound connections, improving the attacker's chances of staying undetected.
+
 3. Which of the 9 enumeration commands revealed the most valuable information for lateral movement and why?
+
    Netstat -an was the most valueble, it listed directly the other IP addresses the machine is actively communicating with and the ports involved, basically a ready made target list for attackers to go down the line with. Any address showing an established connection is a system this host already talks to, meaning there's likely a trust relationship, shared service, or network path already open to it, which lowers the effort needed to pivot there next, and because it shows active communication and not just a presence on a subnet like arp -a, an attacker can prioritize the host target is actively talking to rather than one that's just reachable by the host
+
 4. How does the getuid output confirm the stolen credential attack was successful?
+
    Getuid reports the Windows account context the Meterpreter session is actually running as. Seeing it return champuser essentially confirms that authentication succeeded specifically because of those stolen credentials, and ties the session directly back to the credential attack path being demonstrated.
 ---
  
@@ -428,12 +439,19 @@ Once an attacker has valid credentials — whether from phishing, credential dum
 ### Questions to Answer
  
 1. How does an RDP session differ from a Meterpreter session in terms of attacker capabilities?
+
    RDP provides a full graphical desktop identical to sitting at the machine, but it's harder to script or automate across many hosts and it creates a visible interactive logon session the legitimate user could notice. Meterpreter has no GUI is rendered to the attacker, but it's scriptable, supports automated post exploit modules, can run in the background without an interactive desktop session, and is easier to chain across multiple compromised hosts at once.
+
 2. Why is RDP a preferred method for attackers who want to interact with a graphical environment?
+
    Some tasks are simply faster or only possible with a GUI, browsing an unfamiliar file structure, using GUI only internal tools, interacting with visual dashboards, or navigating software that has no scriptable interface. RDP gives the attacker the exact same experience a legitimate user or admin has, without needing to translate every action into a cli equivalent.
+
 3. What network monitoring indicators would suggest unauthorized RDP access?
+
    Logons at unusual hours or from unfamiliar source IPs, a spike in failed RDP authentication attempts (possible brute forcing), one account authenticating via RDP to many different hosts in a short window, RDP connections immediately following another suspicious event like a phishing click, inbound port 3389 traffic from unexpected internal subnets or external addresses, and Windows Event ID 4624 logon type 10 (RemoteInteractive) entries tied to accounts that don't normally use RDP.
+
 4. How can organizations restrict RDP access to reduce the attack surface?
+
    Disable RDP on hosts that don't need it; never expose RDP directly to the internet, require a VPN or RDP Gateway/jump box first, require mfa for RDP logons; restrict allowed source IPs via firewall rules to known management ranges; enforce strong, unique passwords and account lockout policies; and actively monitor/alert on RDP logon events, especially for privileged accounts.
 ---
  
