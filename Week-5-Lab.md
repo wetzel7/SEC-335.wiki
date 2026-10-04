@@ -421,7 +421,6 @@ netsh advfirewall firewall set rule group="remote desktop" new enable=yes
 ```cmd
 netstat -an | findstr 3389
 ```
-<img width="" height="" alt="image" src="" />
 
  
 ### Connect from the attack VM with xfreerdp3
