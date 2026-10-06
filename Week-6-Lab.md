@@ -325,7 +325,7 @@ wmic shadowcopy call create Volume="C:\"
 vssadmin list shadows
 ```
 
-&#91;SCREENSHOT: output confirming shadow copy exists via the SYSTEM-level session\]
+<img width="493" height="418" alt="image" src="https://github.com/user-attachments/assets/be0180b6-54fe-4332-89cb-65a2142e49d4" />
 
 ---
 
