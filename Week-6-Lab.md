@@ -347,7 +347,7 @@ unzip vsc_backup.zip -d extracted_vsc_restored/
 tree extracted_vsc_restored/
 ```
 
-&#91;SCREENSHOT: files restored and verified on C2\]
+<img width="294" height="317" alt="image" src="https://github.com/user-attachments/assets/e586473c-ad60-4146-ba05-084110496c36" />
 
 ---
 
