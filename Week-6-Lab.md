@@ -108,11 +108,11 @@ getuid
 
 | Module | Command | Key Findings |
 | --- | --- | --- |
-| sysinfo | `sysinfo` | \[FINDING — OS version, build, architecture, domain\] |
-| getuid | `getuid` | \[FINDING — confirms current privilege context (champuser)\] |
-| getprivs | `getprivs` | \[FINDING — Windows privileges held by current token\] |
-| ps | `ps` | \[FINDING — running processes; AV/EDR presence, injection targets\] |
-| checkvm | `run post/windows/gather/checkvm` | \[FINDING — confirms target is running in a VM\] |
+| sysinfo | `sysinfo` | Windows 10 Pro (Build 19045), x64 architecture, Workgroup environment |
+| getuid | `getuid` | Confirms execution context as DESKTOP-TARGET\champuser |
+| getprivs | `getprivs` | Standard user token privileges held |
+| ps | `ps` | Lists 74 running processes; confirms cmd.exe parentage and active security services |
+| checkvm | `run post/windows/gather/checkvm` | Confirms target is a virtual machine |
 | local_exploit_suggester | ' use post/multi/recon/local_exploit_suggester; set SESSION 1; run; | Assist in finding potential exploits |
 
 
