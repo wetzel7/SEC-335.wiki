@@ -1,1 +1,0 @@
-Get-WinEvent -LogName "Microsoft-Windows-Sysmon/Operational" | Where-Object {$_.Id -eq 1} | Format-List TimeCreated, Id, Message | Export-Csv -Path C:\temp\sysmon_eventid1.csv -NoTypeInformation
