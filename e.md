@@ -1,0 +1,1 @@
+curl.exe -o C:\temp\Sysmon\sysmonconfig.xml https://raw.githubusercontent.com/SwiftOnSecurity/sysmon-config/master/sysmonconfig-export.xml
