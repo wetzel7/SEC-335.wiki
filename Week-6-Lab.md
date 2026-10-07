@@ -196,7 +196,7 @@ powershell C:\Users\champuser\Downloads\recon.ps1
 
 ### 5.1 Technical Justification
 
-STMP was chpses as the non-standard exfiltration protocol to bypass security monitoring designed primarily around HTTP(S) Traffic. Traditional SOC and data loss prevention systems heavily inspect web traffic using SSL and TLS decryption. Conversely, outbound SMTP connections on port 25 are frequently overlooked or allowed through outbound firewall rules to support legacy application notifications or automated local email scripts, allowing SMTP to be less suspected of exfiltration.
+STMP was chosen as the non-standard exfiltration protocol to bypass security monitoring designed primarily around HTTP(S) Traffic. Traditional SOC and data loss prevention systems heavily inspect web traffic using SSL and TLS decryption. Conversely, outbound SMTP connections on port 25 are frequently overlooked or allowed through outbound firewall rules to support legacy application notifications or automated local email scripts, allowing SMTP to be less suspected of exfiltrating.
 
 ### 5.2 Detection Discussion
 
@@ -287,9 +287,9 @@ sudo python3 /tmp/extract_smtp.py
 
 **Root Cause:** A lack of registry validation and auth-elevation inheritance within the Windows Feature of fodhelper.exe allows us to bypass UAC through registry hijacking and trusted process spoofing. Being a default administrative binary in Windows and signed by microsoft, it auto elevates without displaying a UAC prompt.
 
-**How It Bypasses Standard Controls:** When a user account belonging to the local Administrators group runs under a medium integrity split token, UAC normally restricts privledged actions. By using a custom execution payload into HKCU\Software\Classes\ms-settings\Shell\Open\command and invoking fodhelper.exe, the auto elevating execuatble reads and executes the custom registry value under a High Integrity token, bypassing the UAC interaction prompt.
+**How It Bypasses Standard Controls:** When a user account belonging to the local Administrators group runs under a medium integrity split token, UAC normally restricts privileged actions. By using a custom execution payload into HKCU\Software\Classes\ms-settings\Shell\Open\command and invoking fodhelper.exe, the auto elevating executable reads and executes the custom registry value under a High Integrity token, bypassing the UAC interaction prompt.
 
-Once a session has been established with the first reverse_https payload, run these commands via msf to exploit the weakness:
+Once a session has been established with the first reverse_https payload, run these commands via msfconsole to exploit the weakness:
 
 ```
 use exploit/windows/local/bypassuac_fodhelper
@@ -376,7 +376,7 @@ The process creation events recorded in Sysmon Event ID 1 reveal clear operation
 
 Likely Flagged:
 
-* curl.exe downloading payload12001.exe from an external IP into the Downloads folder. Most security tools would see this pattern and flag it.
+* curl.exe downloading payload12001.exe from an external IP into the Downloads folder. Most security tools would see this pattern and flag CLI utilities retrieving executables from external sources into user directories.
 * Running payload12001.exe itself. Launching an unrecognized and unsigned .exe from a user's Downloads folder is one of the most basic things security tools flag.
 * The 7z.exe command zipping up the .txt files in C:\temp. Putting a bunch of files into one archive right before likely exfiltration is a "staging" pattern that security tools look for.
 
