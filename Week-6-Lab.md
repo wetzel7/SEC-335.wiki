@@ -1,14 +1,10 @@
 # SEC335 Lab: Post-Exploitation and Local Privilege Escalation Operations
 
-**Tester:** Logan Savage **Date:** \[DATE\] **Target Host:** \[HOSTNAME\] (Windows 10 Pro) **Attacker Host:** Kali Linux (\[KALI\_IP\]) **Objective:** Simulate initial access, enumeration, exfiltration, and local privilege escalation against a Windows 10 target, documenting methodology and detection posture throughout.
-
 ---
 
 ## 1. Executive Summary
 
-> 2–4 sentences: what you achieved (foothold → SYSTEM), the core vulnerability class exploited, and the overall risk/recommendation takeaway.
-
-&#91;WRITE 2-4 SENTENCE SUMMARY\]
+During this simulated Red Team assessment, an initial foothold was established on the target Windows 10 host by utilizing compromised RDP credentials obtained from a darknet breach dump, followed by establishing a reverse HTTPS C2 session. Local privilege escalation to NT AUTHORITY\SYSTEM was achieved by exploiting a User Account Control (UAC) bypass via registry hijacking of the auto elevating fodhelper.exe utility. The elevated context enabled host enumeration, staging, non-standard SMTP data exfiltration, and full Volume Shadow Copy extraction. To remediate these risks, it is recommended to enforce Multi-Factor Authentication (MFA) on remote access endpoints, restrict egress traffic on non-standard protocol ports, and implement strict UAC enforcement along with registry monitoring.
 
 ---
 
@@ -138,7 +134,7 @@ getuid
 
 ### 4.2 Custom Enumeration Script
 
-The script runs 12 native Windows commands (`whoami`, `tasklist`, `netstat`, `sc.exe query`, `net user`/`localgroup`, `ipconfig`, firewall profiles, `arp`, `net session`, `systeminfo`), each piped to its own file in `C:\temp\`, to cover accounts, services, network state, and patch level beyond the 4.1 Meterpreter modules. It was `curl`'d to the target the same way as the RAT and run from the Meterpreter shell; its output files fed the compression/staging step in 4.3.
+The script runs 12 native Windows commands (`whoami`, `tasklist`, `netstat`, `sc.exe query`, `net user`/`localgroup`, `ipconfig`, firewall profiles, `arp`, `net session`, `systeminfo`), each piped to its own file in `C:\temp\`, to cover accounts, services, network state, and patch level.
 
 Open notepad and paste the below script in:
 ```
@@ -184,7 +180,7 @@ powershell C:\Users\champuser\Downloads\recon.ps1
 **Tool used:** 7z
 
 ```
-"C:\Program Files\7-Zip\7z.exe" a C:\temp\enum_stage1.7z C:\temp\*.txt
+"C:\Program Files\7-Zip\7z.exe" a C:\temp\enumCampaign.7z C:\temp\*.txt
 ```
 
 <img width="751" height="273" alt="image" src="https://github.com/user-attachments/assets/1f72541c-6ca6-4836-a8b5-6932cfc495a8" />
@@ -200,11 +196,11 @@ powershell C:\Users\champuser\Downloads\recon.ps1
 
 ### 5.1 Technical Justification
 
-&#91;EXPLAIN how this method evades standard HTTP/HTTPS-focused monitoring\]
+STMP was chpses as the non-standard exfiltration protocol to bypass security monitoring designed primarily around HTTP(S) Traffic. Traditional SOC and data loss prevention systems heavily inspect web traffic using SSL and TLS decryption. Conversely, outbound SMTP connections on port 25 are frequently overlooked or allowed through outbound firewall rules to support legacy application notifications or automated local email scripts, allowing SMTP to be less suspected of exfiltration.
 
 ### 5.2 Detection Discussion
 
-&#91;EXPLAIN how a defender could detect this specific method — e.g. beaconing cadence, unusual protocol volume, non-standard port usage\]
+A defender could detect this exfiltration technique through both network and endpoint telemetry indicators: Through network telemetry, outbound firewall logs and network detection would ID suspicious outbound TCP connections on port 25 from a workstation IP address to an untrusted external IP, rather than an authorized internal corporate mail gateway. Through Endpoint monitoring, flagging something like powershell.exe executing Send-MailMessage with attachement parameters targeting an external IP address.
 
 ### 5.3 Transfer and C2-Side Verification
 
@@ -372,22 +368,36 @@ Timestamp | Process | Parent Process | Command Line
 </body>
 </html>
 
-&#91;SCREENSHOT: Sysmon log retrieval / Event Viewer or `Get-WinEvent` output\]
+[Full Output](https://drive.google.com/drive/folders/14-khbgrrKMN1_Yx5sgqA6apPlnG-Z9d2?usp=sharing)
 
 ### 8.2 Detection Coverage Analysis
 
-&#91;WHICH executions above would likely be flagged by standard rules, and which would likely evade detection — explain why\]
+The process creation events recorded in Sysmon Event ID 1 reveal clear operational behaviors with varying levels of detection risk:
+
+Likely Flagged:
+
+* curl.exe downloading payload12001.exe from an external IP into the Downloads folder. Most security tools would see this pattern and flag it.
+* Running payload12001.exe itself. Launching an unrecognized and unsigned .exe from a user's Downloads folder is one of the most basic things security tools flag.
+* The 7z.exe command zipping up the .txt files in C:\temp. Putting a bunch of files into one archive right before likely exfiltration is a "staging" pattern that security tools look for.
+
+Likely to Slip By:
+
+* Lolbins, whoami, netstat, systeminfo, etc. Totally normal, built into windows commands that IT staff and devs use often, and look harmless on their own. The only way a monitoring tool would catch this is if the tool notices several of these basic recon commands are going back to back in a short window on one machine.
 
 ### 8.3 Suggested Improvement
 
-&#91;ONE specific improvement to detection logic or a TTP change that would have reduced detection likelihood for a specific phase\]
+* Detection Logic Improvement: Implement parent-child process correlation rules within the SIEM or EDR that raise an alert whenever discovery binaries are spawned sequentially by scripting interpreters, or by recently dropped executables located outside standard system directories.
+
+* TTP Evasion Modification: Avoid spawning native curl.exe processes that write executable files to disk. Instead perform payload download and execution entirely in memory or load reconnaissance modules dynamically within the C2 framework session to reduce Sysmon Event ID 1 process creation artifacts.
 
 ---
 
 ## 9. Recommendations
 
-1. &#91;RECOMMENDATION\]
-2. &#91;RECOMMENDATION\]
-3. &#91;RECOMMENDATION\]
+1. Enforce Multi Factor Authentication and Remote Access Hardening: Require MFA for all RDP and remote access endpoints, and integrate continuous darknet and breach credential monitoring to invalidate leaked credentials before they can be leveraged for access.
+
+2. Restrict UAC Bypass Pathways and Registry Execution: Set UAC settings to "Always Notify" and restrict regular user modification privileges for auto elevating binary registry paths. Additionally, enforce Windows Defender Application Control/AppLocker policies.
+
+3. Implement Strict Network Egress Filtering and PowerShell Auditing: Configure perimeter firewalls to block all outbound workstation traffic on non-standard ports (including port 25/SMTP) except to explicit and trusted internal infrastructure. Enable PowerShell Script Block Logging and to capture and inspect encoded or scripted exfiltration attempts.
 
 ---
