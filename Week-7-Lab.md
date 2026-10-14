@@ -1,15 +1,6 @@
 # SEC-335 Linux Privilege Escalation Lab
  
-**Student:** [YOUR NAME]
-**Container / Port:** [e.g. ws-01 / 10001]
-**Hostname (must be visible in every screenshot):** [HOSTNAME]
-**Foothold account:** `bthomas` (member of group `lab`, not in `sudo`)
-**Goal:** From an unprivileged SSH session, obtain root through seven deployed misconfigurations.
- 
-> **How to use this page:** Commands and explanations are filled in from the lab guide. Screenshots, your hostname, observed outputs, and timings are left for you, since I can't run anything on your container. Anything marked `[FILL IN]` or `MISSING:` still needs you.
- 
----
- 
+
 ## Phase 0: Foothold and Enumeration
  
 A threat actor starts with an unprivileged shell (for example after phishing or credential theft). The first step is **enumeration**: mapping what is misconfigured, unusual, or writable.
