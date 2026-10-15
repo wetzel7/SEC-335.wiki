@@ -345,8 +345,6 @@ chmod +x /opt/lab/bin/ls
 - `chmod +x` is needed, otherwise the shell skips the file and finds the real `ls` further down PATH.
 **Trigger:** the payload fires the next time root starts a login shell (for example `su -`, `bash -l`, or a new SSH session as root) and runs a bare `ls`.
  
- 
-**Trigger:** the payload fires the next time root starts a login shell (for example `su -`, `bash -l`, or a new SSH session as root) and runs a bare `ls`.
 
 **Trigger method used:** `bthomas` can't log in as root directly, so I simulated the root login from a root shell I already had via V2. From that shell I ran `su -` (a root login shell, which applies `/etc/profile.d/lab-path.sh`) and then `ls`, which ran my planted script as root.
 
