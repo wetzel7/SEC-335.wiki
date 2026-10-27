@@ -28,11 +28,6 @@ which tar gzip zip 7z
 
 `which` found `/usr/bin/tar` and `/usr/bin/gzip`; `zip` and `7z` are not installed, so this lab uses `tar` + gzip, which the lab setup allows.
 
-**Prerequisites completed** *(brief notes)*
-- [x] Read the `man` pages for the compression tools I used: `tar`, `gzip`
-- [x] Verified the tools are installed with `which tar gzip zip 7z` (tar and gzip present; nothing needed installing)
-- [x] Read how to decompress the format I created: `tar -xzvf enumeration.tar.gz`
-
 **Naming scheme:** `NN_description.txt` (two-digit command number, short snake_case description). Every command writes to exactly one file.
 
 **Elevation / substitutions policy:** Each command was run first as the standard user. Commands that needed `sudo` and any substituted tools are recorded in the table below and again in each command's entry.
@@ -1097,17 +1092,6 @@ The archive is 65K. `tar -tzf` lists 33 entries (the `submit/` folder plus the 3
 To extract: `tar -xzvf enumeration.tar.gz`
 
 **Archive link:** [enumeration.tar.gz](https://github.com/wetzel7/SEC-335/blob/main/enumeration.tar.gz)
-
----
-
-## Tech Journal Submission Checklist
-
-- [ ] **(1)** Output files for all 32 enumeration commands (non-empty, consistent naming), linked via GitHub: LINK
-- [ ] **(2)** 5 additional LOLBin commands with documentation (command + flags, info gathered, why an attacker wants it)
-- [ ] **(3)** Screenshots showing each compression tool creating its archive
-- [ ] **(4)** Script containing each of the 32 commands redirecting output to a file: LINK
-- [ ] Every command documented with: exact command, my own screenshot, attacker-focused paragraph citing fields from my output, MITRE ATT&CK ID
-- [ ] Commands that required `sudo` and any substituted tools are noted
 
 ---
 
