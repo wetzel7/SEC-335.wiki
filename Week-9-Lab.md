@@ -15,7 +15,7 @@
 | Sudo user | `tcarpenter` (member of `sudo`) |
 | Output directory | `/tmp/enumeration/` |
 | Compression tools used | `tar` with gzip (`zip` and `7z` not installed) |
-| GitHub repo path for outputs | LINK-TO-GITHUB-FOLDER |
+| GitHub repo path for outputs | [All 32 output files (wetzel7/SEC-335)](https://github.com/wetzel7/SEC-335) (also bundled as [outputfiles.zip](https://github.com/wetzel7/SEC-335/blob/main/outputfiles.zip)) |
 
 **Setup commands**
 
@@ -887,14 +887,13 @@ grep -rIl 'password' /etc 2>/dev/null
 
 ## Enumeration Script
 
-**Script file:** [`enumerate.sh`](LINK-TO-GITHUB-FILE)
+**Script file:** [`enumerate.sh`](https://github.com/wetzel7/SEC-335/blob/main/enumerate.sh)
 
 *A single runnable bash script with all 32 commands, each redirecting to its own file in `/tmp/enumeration/`. It must run end to end with no manual steps and regenerate every submitted output file.*
 
 ```bash
 #!/bin/bash
 # SEC-335 Week 9 - Linux Host Enumeration
-# Author: YOUR NAME   Date: YYYY-MM-DD
 #
 # Usage:
 #   ./enumerate.sh              run all 32 commands as the standard lab user
@@ -1055,8 +1054,6 @@ ls -1 /tmp/enumeration | wc -l   # expect 32
 find /tmp/enumeration -type f -empty   # expect no output (no empty files)
 ```
 
-![script run - 32 files regenerated, none empty](IMAGE-LINK)
-
 ---
 
 ## Compression
@@ -1080,7 +1077,6 @@ mv ~/enumeration.tar.gz /tmp/enumeration.tar.gz
 | `-f enumeration.tar.gz` | Name of the archive file to write |
 | `-C /tmp submit` | Change to `/tmp` first, then add the `submit` folder (keeps paths short inside the archive) |
 
-<!-- drag screenshot_compression_1_create.png here -->
 <img width="778" height="353" alt="image" src="https://github.com/user-attachments/assets/d4fd478c-4c0a-425a-a326-682d17601123" />
 
 The verbose output lists each output file being added to `submit/` in the archive.
@@ -1094,14 +1090,13 @@ mkdir -p /tmp/extract_test && tar -xzf /tmp/enumeration.tar.gz -C /tmp/extract_t
 diff -r /tmp/submit /tmp/extract_test/submit && echo "archive verified"
 ```
 
-<!-- drag screenshot_compression_2_verify.png here -->
 <img width="930" height="165" alt="image" src="https://github.com/user-attachments/assets/1bf9e063-dbe0-4ea5-ba57-31fde13a20c9" />
 
 The archive is 65K. `tar -tzf` lists 33 entries (the `submit/` folder plus the 32 output files). It extracts cleanly, and `diff -r` finds no differences from the originals, which confirms the archive is complete and valid.
 
 To extract: `tar -xzvf enumeration.tar.gz`
 
-**Archive link:** [enumeration.tar.gz](LINK-TO-GITHUB-FILE)
+**Archive link:** [enumeration.tar.gz](https://github.com/wetzel7/SEC-335/blob/main/enumeration.tar.gz)
 
 ---
 
@@ -1113,28 +1108,6 @@ To extract: `tar -xzvf enumeration.tar.gz`
 - [ ] **(4)** Script containing each of the 32 commands redirecting output to a file: LINK
 - [ ] Every command documented with: exact command, my own screenshot, attacker-focused paragraph citing fields from my output, MITRE ATT&CK ID
 - [ ] Commands that required `sudo` and any substituted tools are noted
-
----
-
-## Questions / Reflection
-
-*Delete this section if no questions were assigned; otherwise answer in a paragraph each.*
-
-**1. Why do attackers prefer Living Off the Land binaries over uploading custom enumeration tools?**
-
-ANSWER
-
-**2. Which three commands gave the most valuable information for privilege escalation on your host, and why?**
-
-ANSWER
-
-**3. Which commands required `sudo`, and what does that tell you about what a low-privileged attacker can and cannot see?**
-
-ANSWER
-
-**4. What could a defender log or alert on (auditd, process creation events, bash history) to detect this enumeration?**
-
-ANSWER
 
 ---
 
