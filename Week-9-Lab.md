@@ -24,8 +24,7 @@ mkdir -p /tmp/enumeration
 which tar gzip zip 7z
 ```
 
-<!-- drag screenshot_01_setup.png (main folder) here -->
-![setup - tools verified and output directory created](IMAGE-LINK)
+<img width="415" height="107" alt="image" src="https://github.com/user-attachments/assets/a940d35b-1dae-418c-a127-d2935e63b954" />
 
 `which` found `/usr/bin/tar` and `/usr/bin/gzip`; `zip` and `7z` are not installed, so this lab uses `tar` + gzip, which the lab setup allows.
 
@@ -98,8 +97,7 @@ which tar gzip zip 7z
 { whoami; id; groups; } > /tmp/enumeration/01_user_groups_privs.txt 2>&1
 ```
 
-<!-- drag screenshots\screenshot_01_user_groups_privs.png here -->
-![1 - screenshot](IMAGE-LINK)
+<img width="560" height="150" alt="image" src="https://github.com/user-attachments/assets/f608915a-f75b-4f19-8af6-bffc65de8fe6" />
 
 **What the output reveals to an attacker:**
 
@@ -119,8 +117,7 @@ The output shows I am `bthomas` with `uid=1004` and `gid=1004`, and my only supp
 ps aux > /tmp/enumeration/02_processes.txt 2>&1
 ```
 
-<!-- drag screenshots\screenshot_02_processes.png here -->
-![2 - screenshot](IMAGE-LINK)
+<img width="1322" height="665" alt="image" src="https://github.com/user-attachments/assets/3928ffcb-a5d4-4a52-8d82-7f5b674a2a60" />
 
 **What the output reveals to an attacker:**
 
@@ -141,7 +138,7 @@ ss -tulpn > /tmp/enumeration/03_sockets.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_03_sockets.png here -->
-![3 - screenshot](IMAGE-LINK)
+<img width="560" height="363" alt="image" src="https://github.com/user-attachments/assets/8f5ba1c7-d44d-4532-8a76-eff04c43f4e3" />
 
 **What the output reveals to an attacker:**
 
@@ -162,7 +159,7 @@ systemctl list-units --type=service --state=running > /tmp/enumeration/04_servic
 ```
 
 <!-- drag screenshots\screenshot_04_services.png here -->
-![4 - screenshot](IMAGE-LINK)
+<img width="642" height="430" alt="image" src="https://github.com/user-attachments/assets/beb1458e-4f0b-41b0-bc21-dfbb6f300def" />
 
 **What the output reveals to an attacker:**
 
@@ -183,7 +180,7 @@ cat /etc/passwd > /tmp/enumeration/05_users.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_05_users.png here -->
-![5 - screenshot](IMAGE-LINK)
+<img width="569" height="678" alt="image" src="https://github.com/user-attachments/assets/306846ef-3d22-4132-919d-7560c5314a3b" />
 
 **What the output reveals to an attacker:**
 
@@ -204,7 +201,7 @@ cat /etc/group > /tmp/enumeration/06_groups.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_06_groups.png here -->
-![6 - screenshot](IMAGE-LINK)
+<img width="560" height="762" alt="image" src="https://github.com/user-attachments/assets/9032c23d-657f-4455-9688-fa0e01ede3b7" />
 
 **What the output reveals to an attacker:**
 
@@ -225,7 +222,7 @@ getent group sudo > /tmp/enumeration/07_sudo_group.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_07_sudo_group.png here -->
-![7 - screenshot](IMAGE-LINK)
+<img width="560" height="150" alt="image" src="https://github.com/user-attachments/assets/9c1d489d-2b12-47bf-b2d1-db36eda57402" />
 
 **What the output reveals to an attacker:**
 
@@ -246,7 +243,7 @@ getent group sudo > /tmp/enumeration/07_sudo_group.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_08_network_config.png here -->
-![8 - screenshot](IMAGE-LINK)
+<img width="672" height="690" alt="image" src="https://github.com/user-attachments/assets/2028ae9c-9c5f-4374-89bd-1bb02a3978cf" />
 
 **What the output reveals to an attacker:**
 
@@ -267,7 +264,7 @@ sudo iptables -L -n -v > /tmp/enumeration/09_firewall.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_09_firewall.png here -->
-![9 - screenshot](IMAGE-LINK)
+<img width="684" height="201" alt="image" src="https://github.com/user-attachments/assets/a2e68664-d4fc-408b-9dde-5f7083e5e77a" />
 
 **What the output reveals to an attacker:**
 
@@ -288,7 +285,7 @@ ip neigh > /tmp/enumeration/10_arp.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_10_arp.png here -->
-![10 - screenshot](IMAGE-LINK)
+<img width="560" height="150" alt="image" src="https://github.com/user-attachments/assets/15fd3a0d-8f9d-4b0f-8484-ad650cf1825d" />
 
 **What the output reveals to an attacker:**
 
@@ -314,7 +311,7 @@ The ARP table has a single entry: `192.168.200.1 dev eth0 lladdr 00:16:3e:8f:12:
 ```
 
 <!-- drag screenshots\screenshot_11_smb_sessions.png here -->
-![11 - screenshot](IMAGE-LINK)
+<img width="560" height="150" alt="image" src="https://github.com/user-attachments/assets/125b0f02-e920-4c69-b00c-486b020d192d" />
 
 **What the output reveals to an attacker:**
 
@@ -335,7 +332,7 @@ The ARP table has a single entry: `192.168.200.1 dev eth0 lladdr 00:16:3e:8f:12:
 ```
 
 <!-- drag screenshots\screenshot_12_system_info.png here -->
-![12 - screenshot](IMAGE-LINK)
+<img width="751" height="376" alt="image" src="https://github.com/user-attachments/assets/005e80a8-95b6-40d1-b0ad-fda092f5ce18" />
 
 **What the output reveals to an attacker:**
 
@@ -361,7 +358,7 @@ sudo -l > /tmp/enumeration/13_sudo_privs.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_13_sudo_privs.png here -->
-![13 - screenshot](IMAGE-LINK)
+<img width="592" height="173" alt="image" src="https://github.com/user-attachments/assets/a7daa362-029e-4dd4-b2df-b23cd15d043d" />
 
 **What the output reveals to an attacker:**
 
@@ -382,7 +379,7 @@ sudo -l > /tmp/enumeration/13_sudo_privs.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_14_logins.png here -->
-![14 - screenshot](IMAGE-LINK)
+<img width="560" height="762" alt="image" src="https://github.com/user-attachments/assets/4fabbd8e-4570-4a2f-8f05-02fb1b692c29" />
 
 **What the output reveals to an attacker:**
 
@@ -408,7 +405,7 @@ sudo -l > /tmp/enumeration/13_sudo_privs.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_15_shell_history.png here -->
-![15 - screenshot](IMAGE-LINK)
+<img width="611" height="569" alt="image" src="https://github.com/user-attachments/assets/2e233e6d-6e9a-41f9-bf5b-6de7cf93dace" />
 
 **What the output reveals to an attacker:**
 
@@ -429,7 +426,7 @@ The search found one history file, `-rw------- bthomas bthomas 386 Oct 26 18:24 
 ```
 
 <!-- drag screenshots\screenshot_16_environment.png here -->
-![16 - screenshot](IMAGE-LINK)
+<img width="1453" height="762" alt="image" src="https://github.com/user-attachments/assets/bb47f746-8530-4833-b2e7-2d789dfce871" />
 
 **What the output reveals to an attacker:**
 
@@ -450,7 +447,7 @@ find / -xdev \( -perm -4000 -o -perm -2000 \) -type f > /tmp/enumeration/17_suid
 ```
 
 <!-- drag screenshots\screenshot_17_suid_sgid.png here -->
-![17 - screenshot](IMAGE-LINK)
+<img width="560" height="378" alt="image" src="https://github.com/user-attachments/assets/fdd46dbd-151a-41b3-a75d-c620e3ea61cf" />
 
 **What the output reveals to an attacker:**
 
@@ -471,7 +468,7 @@ getcap -r / > /tmp/enumeration/18_capabilities.txt 2>/dev/null
 ```
 
 <!-- drag screenshots\screenshot_18_capabilities.png here -->
-![18 - screenshot](IMAGE-LINK)
+<img width="1164" height="173" alt="image" src="https://github.com/user-attachments/assets/f01efcfc-4fb3-41b1-ae95-7a5ceea20de5" />
 
 **What the output reveals to an attacker:**
 
@@ -492,7 +489,7 @@ getcap -r / > /tmp/enumeration/18_capabilities.txt 2>/dev/null
 ```
 
 <!-- drag screenshots\screenshot_19_scheduled_tasks.png here -->
-![19 - screenshot](IMAGE-LINK)
+<img width="641" height="760" alt="image" src="https://github.com/user-attachments/assets/5189d681-e47e-4d94-a29b-c0eadba8c542" />
 
 **What the output reveals to an attacker:**
 
@@ -516,7 +513,7 @@ I have no personal crontab (`no crontab for bthomas`), and `/etc/crontab` only r
 ```
 
 <!-- drag screenshots\screenshot_20_security_tools.png here -->
-![20 - screenshot](IMAGE-LINK)
+<img width="560" height="150" alt="image" src="https://github.com/user-attachments/assets/9049fec0-053d-4b2f-82e8-bba4890afe57" />
 
 **What the output reveals to an attacker:**
 
@@ -537,7 +534,7 @@ dpkg -l > /tmp/enumeration/21_packages.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_21_packages.png here -->
-![21 - screenshot](IMAGE-LINK)
+<img width="1163" height="762" alt="image" src="https://github.com/user-attachments/assets/5aea4b00-c13f-4553-9d59-7f05dbccda2f" />
 
 **What the output reveals to an attacker:**
 
@@ -558,7 +555,7 @@ dpkg -l > /tmp/enumeration/21_packages.txt 2>&1
 ```
 
 <!-- drag screenshots\screenshot_22_kernel.png here -->
-![22 - screenshot](IMAGE-LINK)
+<img width="1303" height="150" alt="image" src="https://github.com/user-attachments/assets/3d08dd6c-1d9a-4d0e-9580-70fc4aa685d5" />
 
 **What the output reveals to an attacker:**
 
@@ -579,8 +576,7 @@ The kernel is `7.0.0-30-generic`, `#30-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 31 18:
 ```
 
 <!-- drag screenshots\screenshot_23_mounts_disk.png here -->
-![23 - screenshot](IMAGE-LINK)
-
+<img width="847" height="762" alt="image" src="https://github.com/user-attachments/assets/4b8ddcb6-27fe-4945-8ede-2ffdbfbe3395" />
 **What the output reveals to an attacker:**
 
 `df -h` shows root (`/`) is `/dev/mapper/ubuntu--vg-ubuntu--lv`, `467G` with `233G` used (`53%`), plus snap squashfs mounts that are `100%` full by design. `mount` shows `/` is `ext4 (rw,relatime,idmapped)`, along with `lxcfs` mounts over `/proc/cpuinfo` and `/proc/meminfo` and a `/dev/.lxd-mounts` tmpfs. The `idmapped` root and lxcfs confirm an unprivileged LXD container, which makes escape harder because container root maps to an unprivileged host UID. The large LVM volume and `31G` `/dev/shm` also indicate the size of the underlying host, and there is plenty of space to stage data for exfiltration.
@@ -600,7 +596,7 @@ The kernel is `7.0.0-30-generic`, `#30-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 31 18:
 ```
 
 <!-- drag screenshots\screenshot_24_ssh.png here -->
-![24 - screenshot](IMAGE-LINK)
+<img width="672" height="762" alt="image" src="https://github.com/user-attachments/assets/b4ac2332-eafa-40ec-be4b-a291bdbf1be7" />
 
 **What the output reveals to an attacker:**
 
@@ -621,7 +617,7 @@ My account has no SSH keys (`ls: cannot access '/home/bthomas/.ssh'`), so there 
 ```
 
 <!-- drag screenshots\screenshot_25_shadow_perms.png here -->
-![25 - screenshot](IMAGE-LINK)
+<img width="560" height="150" alt="image" src="https://github.com/user-attachments/assets/d5206f18-0a23-4465-a714-9c7f0a2b4e1a" />
 
 **What the output reveals to an attacker:**
 
@@ -642,7 +638,7 @@ My account has no SSH keys (`ls: cannot access '/home/bthomas/.ssh'`), so there 
 ```
 
 <!-- drag screenshots\screenshot_26_auth_logs.png here -->
-![26 - screenshot](IMAGE-LINK)
+<img width="1200" height="187" alt="image" src="https://github.com/user-attachments/assets/baa1af2a-243c-4f51-bbc2-91f3c6452448" />
 
 **What the output reveals to an attacker:**
 
@@ -667,7 +663,7 @@ This needed root, so I ran it as `tcarpenter`. `auth.log` recorded `pam_unix(ssh
 ```
 
 <!-- drag screenshots\screenshot_27_containers.png here -->
-![27 - screenshot](IMAGE-LINK)
+<img width="560" height="150" alt="image" src="https://github.com/user-attachments/assets/3b6073b1-553b-4d7f-8e60-de2dab6cf7a7" />
 
 **What the output reveals to an attacker:**
 
@@ -693,7 +689,7 @@ This needed root, so I ran it as `tcarpenter`. `auth.log` recorded `pam_unix(ssh
 ```
 
 <!-- drag screenshots\screenshot_28_mac_status.png here -->
-![28 - screenshot](IMAGE-LINK)
+<img width="560" height="762" alt="image" src="https://github.com/user-attachments/assets/07008a58-705c-4c12-8324-d2f487c3f393" />
 
 **What the output reveals to an attacker:**
 
@@ -717,7 +713,7 @@ This required root for `aa-status`, so I ran it as `tcarpenter`. SELinux is `not
 ```
 
 <!-- drag screenshots\screenshot_29_nfs_exports.png here -->
-![29 - screenshot](IMAGE-LINK)
+<img width="560" height="150" alt="image" src="https://github.com/user-attachments/assets/e9b233e6-e1fd-4b27-bc47-f669b4f21485" />
 
 **What the output reveals to an attacker:**
 
@@ -742,7 +738,7 @@ This required root for `aa-status`, so I ran it as `tcarpenter`. SELinux is `not
 ```
 
 <!-- drag screenshots\screenshot_30_hostname_domain.png here -->
-![30 - screenshot](IMAGE-LINK)
+<img width="560" height="150" alt="image" src="https://github.com/user-attachments/assets/7a6485d1-42b3-4bcc-a338-bb4626b38c02" />
 
 **What the output reveals to an attacker:**
 
@@ -763,7 +759,7 @@ find /etc /usr /bin /sbin /opt /var -xdev -perm -0002 \( -type f -o -type d \) >
 ```
 
 <!-- drag screenshots\screenshot_31_world_writable.png here -->
-![31 - screenshot](IMAGE-LINK)
+<img width="560" height="173" alt="image" src="https://github.com/user-attachments/assets/1d74e092-1df0-47ff-9db2-add81cee2e42" />
 
 **What the output reveals to an attacker:**
 
@@ -789,7 +785,7 @@ Seven system locations are world-writable. `/var/tmp`, `/var/crash`, and `/var/l
 ```
 
 <!-- drag screenshots\screenshot_32_open_files.png here -->
-![32 - screenshot](IMAGE-LINK)
+<img width="951" height="762" alt="image" src="https://github.com/user-attachments/assets/5d4a003e-c661-467e-b4fc-c45405d93831" />
 
 **What the output reveals to an attacker:**
 
