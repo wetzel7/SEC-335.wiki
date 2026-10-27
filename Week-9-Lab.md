@@ -1081,7 +1081,7 @@ mv ~/enumeration.tar.gz /tmp/enumeration.tar.gz
 | `-C /tmp submit` | Change to `/tmp` first, then add the `submit` folder (keeps paths short inside the archive) |
 
 <!-- drag screenshot_compression_1_create.png here -->
-![tar creating enumeration.tar.gz](IMAGE-LINK)
+<img width="778" height="353" alt="image" src="https://github.com/user-attachments/assets/d4fd478c-4c0a-425a-a326-682d17601123" />
 
 The verbose output lists each output file being added to `submit/` in the archive.
 
@@ -1095,7 +1095,7 @@ diff -r /tmp/submit /tmp/extract_test/submit && echo "archive verified"
 ```
 
 <!-- drag screenshot_compression_2_verify.png here -->
-![archive listing, extraction, and diff check](IMAGE-LINK)
+<img width="930" height="165" alt="image" src="https://github.com/user-attachments/assets/1bf9e063-dbe0-4ea5-ba57-31fde13a20c9" />
 
 The archive is 65K. `tar -tzf` lists 33 entries (the `submit/` folder plus the 32 output files). It extracts cleanly, and `diff -r` finds no differences from the originals, which confirms the archive is complete and valid.
 
