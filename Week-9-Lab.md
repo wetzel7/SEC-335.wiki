@@ -103,7 +103,7 @@ which tar gzip zip 7z
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+The output shows I am `bthomas` with `uid=1004` and `gid=1004`, and my only supplementary group is `lab` (GID `1011`). I am not in `sudo`, `adm`, `lxd`, or `docker`, so there is no one-step path to root from group membership alone, and the UID is not `0`. The custom `lab` group stands out: an attacker would next look for files and directories owned by or writable by `lab` (for example under `/opt/lab`), because a non-default group is often how admins grant extra access that can be abused.
 
 **MITRE ATT&CK:** T1033 (System Owner/User Discovery), T1087.001 (Account Discovery: Local Account)
 
@@ -124,7 +124,7 @@ ps aux > /tmp/enumeration/02_processes.txt 2>&1
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+The process list shows what the host is for and who runs it. `root` runs `/lib/systemd/systemd` as PID `1`, `apache2` (PID `231052` as root, workers as `www-data`), `sshd`, `cron`, and `rsyslogd`, while the `postgres` user runs a PostgreSQL 14 cluster using `/etc/postgresql/14/main/postgresql.conf`. The most valuable line is PID `258266`: `/opt/easytier/easytier-core -i 192.168.77.50 --network-name ws-21 --network-secret [redacted] -p tcp://108.x.x.156:20210`, running as root. The VPN's shared secret is passed on the command line, so any user can read it with `ps` and join the overlay network to reach other hosts. My own `bash /tmp/enumeration/enumerate.sh` and `ps aux` also appear, showing defenders could spot this activity the same way.
 
 **MITRE ATT&CK:** T1057 (Process Discovery)
 
@@ -145,7 +145,7 @@ ss -tulpn > /tmp/enumeration/03_sockets.txt 2>&1
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`ss -tulpn` shows the host's listening attack surface. SSH listens on `0.0.0.0:22` and `[::]:22`, a web server on `*:443`, and an unknown service on `0.0.0.0:15888` that is worth fingerprinting. PostgreSQL listens only on `127.0.0.1:5432`, so it is hidden from the network but reachable now that I have a shell, which makes it a local pivot or credential target. Ports `11010`–`11013` (TCP and UDP) match the EasyTier VPN seen in #2, and `192.168.200.31%eth0:68` shows the host gets its address by DHCP. The Process column is empty because I ran this without root, so I cannot see which PID owns each port.
 
 **MITRE ATT&CK:** T1049 (System Network Connections Discovery)
 
@@ -166,7 +166,7 @@ systemctl list-units --type=service --state=running > /tmp/enumeration/04_servic
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+Twenty services are running, including `apache2.service`, `postgresql@14-main.service`, `ssh.service`, `cron.service`, `rsyslog.service`, `snapd.service`, and `easytier.service`, whose description reads `EasyTier Client (ws-21 -> bigserver)`. That tells an attacker this workstation is tunneled to a host named `bigserver`, a likely next target. Apache plus PostgreSQL means a web application with a database, where config files often hold database credentials. Just as important is what is missing: there is no auditd, EDR, or other security agent among the running units, so there is little host-based monitoring to evade.
 
 **MITRE ATT&CK:** T1007 (System Service Discovery)
 
@@ -187,7 +187,7 @@ cat /etc/passwd > /tmp/enumeration/05_users.txt 2>&1
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`/etc/passwd` lists every account. `root` (UID `0`) has `/bin/bash`, and eleven human accounts with UIDs `1000`–`1010` (`ubuntu`, `tcarpenter`, `rnovelli`, `nkatz`, `bthomas`, `llyons`, `bcarver`, `zschultz`, `pgreen`, `ldekula`, `ggeorge`) all have home directories and `/bin/bash` login shells. This gives an attacker a ready-made username list for password spraying over SSH. The `postgres` service account (UID `112`) also has a `/bin/bash` shell, which is unusual and makes it a useful account if its password or the database is compromised. The `x` in the password field confirms the hashes live in `/etc/shadow` (see #25).
 
 **MITRE ATT&CK:** T1087.001 (Account Discovery: Local Account)
 
@@ -208,7 +208,7 @@ cat /etc/group > /tmp/enumeration/06_groups.txt 2>&1
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`/etc/group` shows which accounts hold privilege. `sudo:x:27:ubuntu,tcarpenter,rnovelli,nkatz` identifies the four administrators, and `adm:x:4:syslog,ubuntu` means `ubuntu` can also read system logs. `lxd:x:119:ubuntu` is significant because membership in `lxd` is commonly abused to start a privileged container and gain root. `shadow:x:42:` has no members, so no regular user can read password hashes. My account's custom group, `lab:x:1011:bthomas`, contains only me, which suggests the lab permissions under `/opt/lab` were made for this account.
 
 **MITRE ATT&CK:** T1069.001 (Permission Groups Discovery: Local Groups)
 
@@ -229,7 +229,7 @@ getent group sudo > /tmp/enumeration/07_sudo_group.txt 2>&1
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`getent group sudo` returns `sudo:x:27:ubuntu,tcarpenter,rnovelli,nkatz`. These four accounts can run commands as root, so they are the high-value targets: compromising any one of their passwords (for example through spraying, reuse, or a key left on disk) gives full control of the host. My account, `bthomas`, is not in the list, which confirms I need another escalation path, such as the restricted sudo rule found in #13.
 
 **MITRE ATT&CK:** T1069.001 (Permission Groups Discovery: Local Groups)
 
@@ -250,7 +250,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+The host has two networks. `eth0@if308` has `192.168.200.31/24` from DHCP with the default route `via 192.168.200.1`, and its MAC `00:16:3e:42:e3:fc` uses the `00:16:3e` prefix typical of LXD containers. A second interface, `tun0`, holds `192.168.77.50/24` with a `192.168.77.0/24` route, which is the EasyTier overlay from #2 and #4. For an attacker, this host is a pivot point between the lab LAN and the VPN network. DNS goes through the local stub `nameserver 127.0.0.53` with `search lxd`, which again points to an LXD environment.
 
 **MITRE ATT&CK:** T1016 (System Network Configuration Discovery)
 
@@ -271,7 +271,7 @@ sudo iptables -L -n -v > /tmp/enumeration/09_firewall.txt 2>&1
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+This required root, so I ran it as the sudo user `tcarpenter`. The `INPUT` and `OUTPUT` chains have `policy ACCEPT` with no rules, so the host does not filter any inbound or outbound traffic, and every listening port in #3 is reachable from the network. The only rule is in `FORWARD`: `DROP all -- wg0 * 0.0.0.0/0 0.0.0.0/0 /* sec335-wg-ctl */` with `0` packets, which blocks forwarding from a `wg0` interface that does not currently exist. An attacker learns there is no host firewall to bypass and outbound connections (for C2 or exfiltration) will not be blocked here.
 
 **MITRE ATT&CK:** T1016 (System Network Configuration Discovery)
 
@@ -292,7 +292,7 @@ ip neigh > /tmp/enumeration/10_arp.txt 2>&1
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+The ARP table has a single entry: `192.168.200.1 dev eth0 lladdr 00:16:3e:8f:12:05 REACHABLE`. This is the default gateway from #8, and its `00:16:3e` MAC suggests it is the LXD host bridge rather than physical hardware. Only one neighbour means this host has not recently talked to other machines on the `192.168.200.0/24` subnet, so an attacker would need to scan or check the overlay network (#8) to find more targets.
 
 **MITRE ATT&CK:** T1016 (System Network Configuration Discovery)
 
@@ -318,7 +318,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`smbstatus` is not installed, so I substituted `ss -tn | grep ':445'`, which returned `no connections on port 445`. Together with #3, which shows nothing listening on 445, this confirms the host runs no Samba/SMB service and has no SMB sessions. An attacker would cross SMB off as both a credential-theft source and a lateral-movement path for this host and focus on SSH, HTTPS, and the VPN instead.
 
 **MITRE ATT&CK:** T1049 (System Network Connections Discovery)
 
@@ -339,7 +339,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`uname -a` and `hostnamectl` show hostname `ws-21`, `Ubuntu 22.04.5 LTS (Jammy Jellyfish)`, kernel `7.0.0-30-generic`, architecture `x86-64`, and, importantly, `Chassis: container` and `Virtualization: lxc`. Knowing the exact OS and kernel lets an attacker match public privilege-escalation exploits. Knowing it is an LXC container means the kernel is shared with the physical host, so a kernel exploit could become a container escape, and the real high-value target is the host underneath.
 
 **MITRE ATT&CK:** T1082 (System Information Discovery)
 
@@ -365,7 +365,7 @@ sudo -l > /tmp/enumeration/13_sudo_privs.txt 2>&1
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`sudo -l` shows `(ALL) NOPASSWD: /usr/bin/find /opt/lab/tools/*`. I can run `find` as root without a password, and the trailing wildcard lets me add arbitrary extra arguments. `find` is listed on GTFOBins because its `-exec` option runs any command, so this rule is effectively passwordless root. The Defaults (`env_reset`, `secure_path`, `use_pty`) limit environment tricks but do not stop `-exec`. This is the most direct privilege-escalation path found on the host.
 
 **MITRE ATT&CK:** T1033 (System Owner/User Discovery), T1548.003 (Abuse Elevation Control Mechanism: Sudo and Sudo Caching)
 
@@ -386,7 +386,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`who -a`, `w`, `last`, and `lastlog` show the system booted `2026-10-04 21:56` and has been up 21 days. The only interactive user is me, `bthomas`, on `pts/1` from `184.x.x.135`, with an earlier session from `17:43` to `18:24`. `lastlog` shows every other account, including `root` and the sudo users, as `**Never logged in**`. An attacker learns that admins rarely log in interactively, so activity is unlikely to be noticed live, and that this account is the only one with a login trail to clean up.
 
 **MITRE ATT&CK:** T1033 (System Owner/User Discovery)
 
@@ -412,7 +412,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+The search found one history file, `-rw------- bthomas bthomas 386 Oct 26 18:24 .bash_history`, and no history readable from other users' home directories. My own history shows `whoami`, `ip addr`, `mkdir -p /tmp/enumeration`, `vim /tmp/enumeration/enumerate.sh`, `tar -czvf enumeration.tar.gz`, and `scp` commands, which reveals my tools, file paths, and the archive I created. For an attacker this cuts both ways: other users' histories can leak passwords and hostnames, while their own history is evidence for defenders, which is why attackers often run `unset HISTFILE`. `HISTFILE=` is empty here only because the script runs non-interactively.
 
 **MITRE ATT&CK:** T1552.003 (Unsecured Credentials: Bash History)
 
@@ -433,7 +433,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+My environment shows `USER=bthomas`, `HOME=/home/bthomas`, `SHELL=/bin/bash`, and `SSH_CONNECTION=184.x.x.135 33060 192.168.200.31 22`, which reveals both my source IP and the host's SSH address. The key finding is `PATH=/opt/lab/bin:/usr/local/sbin:...`: `/opt/lab/bin` comes first and is world-writable (#31), so anyone can drop a fake `ls`, `tar`, or `find` there and have it run instead of the real program by any user or script that inherits this PATH. Reading other processes' `/proc/*/environ` failed with `Permission denied`, so no other users' secrets were exposed, and my own variables held no credentials.
 
 **MITRE ATT&CK:** T1082 (System Information Discovery), T1552.001 (Unsecured Credentials: Credentials In Files)
 
@@ -454,7 +454,7 @@ find / -xdev \( -perm -4000 -o -perm -2000 \) -type f > /tmp/enumeration/17_suid
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+Most results are standard SUID/SGID binaries such as `/usr/bin/sudo`, `/usr/bin/su`, `/usr/bin/passwd`, `/usr/bin/pkexec`, `/usr/bin/mount`, and `/usr/lib/openssh/ssh-keysign`; an attacker would check their versions for known exploits (for example `pkexec`). The one that does not belong is `/opt/lab/bin/python3`. A Python interpreter with the SUID bit is a well-known GTFOBins escalation because it can call `os.setuid(0)` and spawn a root shell. This search matches SUID or SGID, so the next step is `ls -l /opt/lab/bin/python3` to confirm which bit is set and the owner.
 
 **MITRE ATT&CK:** T1548.001 (Abuse Elevation Control Mechanism: Setuid and Setgid)
 
@@ -475,7 +475,7 @@ getcap -r / > /tmp/enumeration/18_capabilities.txt 2>/dev/null
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`getcap` found seven binaries with file capabilities. `/usr/bin/ping` and `/usr/bin/mtr-packet` have `cap_net_raw=ep` and `gst-ptp-helper` has `cap_net_bind_service,cap_net_admin=ep`, all normal for those tools. `snap-confine` (three copies) has powerful capabilities such as `cap_sys_admin` and `cap_setuid`, but only in the permitted set (`=p`), which is expected for snapd. No interpreter or general-purpose tool has `cap_setuid` or `cap_dac_override`, so capabilities do not offer an easy escalation here, and the attacker would focus on the SUID `python3` (#17) and sudo rule (#13) instead.
 
 **MITRE ATT&CK:** T1548 (Abuse Elevation Control Mechanism)
 
@@ -496,7 +496,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+I have no personal crontab (`no crontab for bthomas`), and `/etc/crontab` only runs the standard `cron.hourly/daily/weekly/monthly` jobs. The interesting entries are three custom root-owned files in `/etc/cron.d`: `lab-agent`, `lab-backup`, and `lab-rotate`, all created `Oct 5 12:04`. Their names match the world-writable scripts `/opt/lab/bin/backup.sh` and `/opt/lab/scripts/rotate.sh` in #31. If these cron jobs run those scripts as root, any user can edit them and get root code execution the next time they run. The 15 systemd timers (`logrotate.timer`, `apt-daily.timer`, `phpsessionclean.timer`, etc.) are standard.
 
 **MITRE ATT&CK:** T1053.003 (Scheduled Task/Job: Cron), T1053.006 (Scheduled Task/Job: Systemd Timers)
 
@@ -520,7 +520,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+The process search returned `no security tool processes found` for CrowdStrike Falcon, osquery, auditd, Wazuh, ClamAV, OSSEC, fail2ban, and AIDE, and `Unit auditd.service could not be found`. The host has no EDR, no file-integrity monitoring, no kernel audit logging, and no fail2ban to block SSH brute forcing. The only logging is `rsyslog` (#4), so an attacker can enumerate, escalate, and persist with little chance of detection, and only needs to worry about entries in `/var/log/auth.log` (#26).
 
 **MITRE ATT&CK:** T1518.001 (Software Discovery: Security Software Discovery)
 
@@ -541,7 +541,7 @@ dpkg -l > /tmp/enumeration/21_packages.txt 2>&1
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`dpkg -l` lists `639` installed packages. Versions an attacker would check against known CVEs include `apache2 2.4.52-1ubuntu4.25`, `php8.1 8.1.2-1ubuntu2.28` (with `php8.1-pgsql` and `php8.1-mysql`), `postgresql-14 14.24`, `openssh-server 8.9p1-3ubuntu0.18`, `sudo 1.9.9-1ubuntu2.7`, and `pkexec 0.105-33ubuntu0.2`. Just as useful are the built-in tools for living off the land: `netcat-openbsd`, `curl`, `wget`, `git`, `python3`, `perl`, and `tcpdump`, which together allow file transfer, reverse shells, exfiltration, and traffic sniffing without uploading anything.
 
 **MITRE ATT&CK:** T1518 (Software Discovery)
 
@@ -562,7 +562,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+The kernel is `7.0.0-30-generic`, `#30-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 31 18:22:54 UTC 2026`, built with `gcc 15.2.0`. This is much newer than the stock Ubuntu 22.04 kernel, which fits an LXC container (#12) using the physical host's kernel. The exact version and build date let an attacker check which kernel privilege-escalation CVEs are patched. Because the kernel is shared with the host, a working kernel exploit would also break out of the container.
 
 **MITRE ATT&CK:** T1082 (System Information Discovery)
 
@@ -583,7 +583,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`df -h` shows root (`/`) is `/dev/mapper/ubuntu--vg-ubuntu--lv`, `467G` with `233G` used (`53%`), plus snap squashfs mounts that are `100%` full by design. `mount` shows `/` is `ext4 (rw,relatime,idmapped)`, along with `lxcfs` mounts over `/proc/cpuinfo` and `/proc/meminfo` and a `/dev/.lxd-mounts` tmpfs. The `idmapped` root and lxcfs confirm an unprivileged LXD container, which makes escape harder because container root maps to an unprivileged host UID. The large LVM volume and `31G` `/dev/shm` also indicate the size of the underlying host, and there is plenty of space to stage data for exfiltration.
 
 **MITRE ATT&CK:** T1082 (System Information Discovery)
 
@@ -604,7 +604,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+My account has no SSH keys (`ls: cannot access '/home/bthomas/.ssh'`), so there are no keys to steal, but an attacker could create `~/.ssh/authorized_keys` to keep access. `sshd_config` is mostly defaults: `#Port 22`, `#PermitRootLogin prohibit-password` (no root password logins), `KbdInteractiveAuthentication no`, `UsePAM yes`, `X11Forwarding yes`, and `Include /etc/ssh/sshd_config.d/*.conf`. `PasswordAuthentication` is not set here, and the `Failed password for bthomas` entry in #26 proves password logins are accepted, so the usernames from #5 can be sprayed over SSH. `HashKnownHosts yes` in `ssh_config` means saved host names are hashed, making it harder to see where users connect.
 
 **MITRE ATT&CK:** T1552.004 (Unsecured Credentials: Private Keys), T1021.004 (Remote Services: SSH)
 
@@ -625,7 +625,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`ls -l` shows `-rw-r----- 1 root shadow 1958 Oct 5 10:45 /etc/shadow` and the test returned `not readable`. Only root and the `shadow` group can read the hashes, and #6 shows `shadow` has no members, so I cannot dump or crack passwords from this account. The permissions are correct. The `Oct 5 10:45` timestamp shows when the lab passwords were last changed. After escalating with #13 or #17, this file would be the attacker's first target for offline cracking.
 
 **MITRE ATT&CK:** T1003.008 (OS Credential Dumping: /etc/passwd and /etc/shadow)
 
@@ -646,7 +646,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+This needed root, so I ran it as `tcarpenter`. `auth.log` recorded `pam_unix(sshd:auth): authentication failure ... rhost=184.x.x.135 user=bthomas` and `Failed password for bthomas ... port 46458 ssh2` at `17:43`, which proves SSH password authentication is enabled. It also logged my enumeration: `sudo: bthomas : command not allowed ; ... COMMAND=/usr/bin/grep ... /var/log/auth.log` at `17:55:53` and `18:47:38`, and `tcarpenter` running the same `grep` at `18:48:34` from `PWD=/home/bthomas`. `lastb` shows one bad login (`ssh:notty`). An attacker learns the logs capture denied sudo attempts and user switches, so they would need root to clean `auth.log` and `btmp`.
 
 **MITRE ATT&CK:** T1654 (Log Enumeration)
 
@@ -671,7 +671,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`docker` and `podman` are `not installed` and `/var/run/docker.sock` does not exist, so the common container-runtime escalations (docker group membership or a writable socket) do not apply. The host is itself an LXC/LXD container (#12, #23), so instead an attacker would look at the `lxd` group, which contains `ubuntu` (#6): compromising that account could allow launching a privileged container to gain root.
 
 **MITRE ATT&CK:** T1613 (Container and Resource Discovery)
 
@@ -697,7 +697,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+This required root for `aa-status`, so I ran it as `tcarpenter`. SELinux is `not installed`, while AppArmor is enabled (`AppArmor enabled flag: Y`) with `38 profiles` loaded, all in enforce mode (e.g., `/usr/bin/man`, `tcpdump`, `/{,usr/}sbin/dhclient`, `snap.lxd.*`). However, `0 processes have profiles defined`, meaning none of the running services (`apache2`, `postgres`, `sshd`, `easytier-core`) is confined. If an attacker compromises any of them, AppArmor will not restrict what that process can read or execute.
 
 **MITRE ATT&CK:** T1518.001 (Software Discovery: Security Software Discovery)
 
@@ -721,7 +721,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`cat` returned `/etc/exports: No such file or directory` and `showmount` is `not installed`, so this host exports no NFS shares. There is no misconfigured share such as `no_root_squash` to exploit and no shared storage to pivot through, so an attacker would move on to the more promising paths in #13, #17, and #19.
 
 **MITRE ATT&CK:** T1135 (Network Share Discovery)
 
@@ -746,7 +746,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+`hostname` and `hostname -f` both return `ws-21`, `dnsdomainname` returns nothing, and `/etc/resolv.conf` has only `search lxd`. `realm` is `not installed`, so the host is not joined to an Active Directory or Kerberos domain. There are no domain credentials or Kerberos tickets to harvest; lateral movement would rely on local accounts and SSH. The `ws-21` name suggests a numbered set of lab workstations (`ws-01`, `ws-02`, …) that likely share the same setup and weaknesses.
 
 **MITRE ATT&CK:** T1082 (System Information Discovery)
 
@@ -767,7 +767,7 @@ find /etc /usr /bin /sbin /opt /var -xdev -perm -0002 \( -type f -o -type d \) >
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+Seven system locations are world-writable. `/var/tmp`, `/var/crash`, and `/var/lib/php/sessions` are expected. The dangerous ones are `/etc/update-motd.d`, whose scripts Ubuntu runs as root at every SSH login (dropping a script there means root code execution on the next login), `/opt/lab/bin`, which is first in `PATH` (#16) and holds SUID `python3` (#17), and the scripts `/opt/lab/bin/backup.sh` and `/opt/lab/scripts/rotate.sh`, which match the `lab-backup` and `lab-rotate` cron jobs (#19). Any of these gives a low-privileged user a likely path to root.
 
 **MITRE ATT&CK:** T1083 (File and Directory Discovery)
 
@@ -793,7 +793,7 @@ Write one paragraph interpreting *your actual output*. Name specific fields/valu
 
 **What the output reveals to an attacker:**
 
-Write one paragraph interpreting *your actual output*. Name specific fields/values from your screenshot (usernames, UIDs, GIDs, group names, IPs, interface names, listening ports, file paths, service names, etc.), then say what the attacker does with each (escalate, move laterally, steal credentials, persist, evade defenses).
+This needed root, so I ran it as `tcarpenter`. `lsof -nP +L1` shows binaries deleted while still running: `snapfuse` (PIDs `105`, `109`, `113`, `16075`) running a deleted `/usr/bin/snapfuse`, and `systemd-logind` (PID `408`) running a deleted `/usr/lib/systemd/systemd-logind`, meaning packages were updated without restarting those services (matching the "System restart required" banner). `apache2` (PID `231052` as root and `www-data` workers) holds `/tmp/.ZendSem.B9aX8S (deleted)`, a normal PHP opcache semaphore. An attacker notes the stale processes may still run vulnerable code, and that deleted-but-open files can be recovered from `/proc/<PID>/fd`; defenders hunt for the same pattern because malware uses it to hide.
 
 **MITRE ATT&CK:** T1057 (Process Discovery), T1083 (File and Directory Discovery)
 
