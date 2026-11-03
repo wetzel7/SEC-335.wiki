@@ -77,9 +77,13 @@ I ran six Meterpreter enumeration commands against the Linux session:
 Five of the six work. The ones that read info from the payload itself run the same on Linux. hashdump is the one that doesn't, because it depends on the priv extension and that only exists for Windows Meterpreter.
  
 <img width="344" height="111" alt="03_lesson2_enum_1_sysinfo_getuid_getpid" src="https://github.com/user-attachments/assets/14144880-e66f-4d65-bbf8-05cce4ef563b" />
+
 <img width="423" height="472" alt="03_lesson2_enum_2_ps" src="https://github.com/user-attachments/assets/ac39216d-d075-4a49-b210-bc15061abc54" />
+
 <img width="620" height="115" alt="03_lesson2_enum_3_hashdump" src="https://github.com/user-attachments/assets/b4ed60bf-4692-4d32-b136-0588647f16fe" />
+
 <img width="286" height="410" alt="03_lesson2_enum_4_ipconfig" src="https://github.com/user-attachments/assets/aa7201aa-37e1-47ea-a5f4-abe66447451d" />
+
 ## Lesson 3: Backdoor a .deb package
  
 Debian packages can include maintainer scripts that run during installation. The postinst script runs as root when you install with `dpkg -i`, so anything I add to it runs as root too. I used cowsay because it's small and rebuilds fast.
@@ -103,9 +107,10 @@ The line in postinst pulls the base64 payload from Kali with curl and decodes it
  
 The install printed the normal dpkg output (Unpacking, Setting up cowsay, Processing triggers) and nothing about the payload. The handler caught a new session, and this one came back as root @ ws-21 instead of tcarpenter, because the postinst ran as root. It's the same payload as Lesson 2 but with root this time, which is the reason a tampered package is worth it to an attacker.
  
-[Task 4 Video](https://drive.google.com/file/d/1_lrTNOBBa98Kh1-2RcKWfC_Ip3PZddG4/view?usp=sharing)
+[Task 3 Video](https://drive.google.com/file/d/1_lrTNOBBa98Kh1-2RcKWfC_Ip3PZddG4/view?usp=sharing)
  
 <img width="723" height="451" alt="04b_lesson3_sessions_root_callback" src="https://github.com/user-attachments/assets/f1db4623-3c39-4f6f-9d5f-55a9847e290e" />
+
 ## Lesson 4: Stolen credentials (ssh_login)
  
 This part reuses credentials I already have. I ran Metasploit's ssh_login module against ws-21 with a course account.
@@ -124,6 +129,7 @@ sessions
 `run` logged in (`Success: 'tcarpenter:ChamplainPickles1'`) and opened session 4 as a shell. The `id` output confirms it's tcarpenter on ws-21 and in the sudo group. I ran `show options` first to check the required fields. My first try didn't open a session because I had RHOSTS pointed at the wrong address, so checking the options is worth doing.
  
 <img width="722" height="542" alt="05_lesson4_ssh_login_sessions" src="https://github.com/user-attachments/assets/66ce811d-6737-453e-adf3-f63663e9463e" />
+
 ## Lesson 5: Verify, document, clean up
  
 Verification checklist, all true on ws-21:
@@ -150,8 +156,11 @@ jobs -K
 ```
  
 <img width="708" height="162" alt="06_lesson5_cleanup_dev_shm" src="https://github.com/user-attachments/assets/cde8c9e4-3619-497b-a534-64997a6384dc" />
+
 <img width="720" height="132" alt="06_lesson5_cleanup_no_strays" src="https://github.com/user-attachments/assets/4bbfb9a1-95b4-4c29-ad83-14cfdd467b1f" />
+
 <img width="478" height="169" alt="06b_kali_teardown_sessions_jobs_killed" src="https://github.com/user-attachments/assets/7ef61b1a-5be4-410b-b36d-9be0f259777d" />
+
 ## Reflection
  
 Most of my time on this lab went to the EasyTier setup, not the attacks. The service kept restarting and failing until I read through journalctl and found `Address in use (os error 98)`. The installer's default service was still holding port 11010, and once I stopped it everything connected. Reading the log down to the actual error line is what got me there instead of guessing.
