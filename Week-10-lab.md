@@ -37,6 +37,7 @@ sudo easytier-cli peer
 After that the peers showed up: Kali at 192.168.77.60, the lab server, and the other ws-21 machines.
  
 <img width="1068" height="213" alt="01_lesson1_easytier_peers" src="https://github.com/user-attachments/assets/6ba86805-f23a-4cd2-bdfa-3d3fc56b5349" />
+
 ## Lesson 2: Backdoor an application (ELF)
  
 The only thing that changes from the Windows version is the output format. It's `-f elf` instead of `-f exe` because ELF is the Linux executable format.
