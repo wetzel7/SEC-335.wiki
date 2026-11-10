@@ -11,8 +11,8 @@
 | 1 | Lab Access & Burp Setup | ✅ Done | Prerequisite |
 | 2 | Map the Application | ✅ Done | Prerequisite |
 | 3 | Recon: Information Disclosure | ✅ Done | Elective |
-| 4 | Reflected XSS | ⏳ In progress | Elective |
-| 5 | SQLi Authentication Bypass | ⬜ | **Required** |
+| 4 | Reflected XSS | ✅ Done | Elective |
+| 5 | SQLi Authentication Bypass | ⏳ In progress | **Required** |
 | 8 | Verbose SQLi Extraction | ⬜ | Elective |
 | 10 | sqlmap Automation | ⬜ | **Required** |
 | 13 | Upload Filter Bypass | ⬜ | **Required** |
@@ -174,7 +174,45 @@ NOTES
 
 ## Task 4: Reflected XSS on the Statement Lookup
 
-_Pending_
+**Goal:** Find where `/lookup?connection=` repeats input back into the page, check whether it's escaped, and run JavaScript in the visitor's browser.
+
+**Steps**
+1. Submitted the canary `xssTEST123`. The page echoed *"Showing statement history for connection ID: xssTEST123"*.
+2. Viewed the page source with Ctrl+U. The canary appears in two places: the search box's `value="..."` attribute and the `<p class="lead">` element.
+3. Submitted `<b>canary</b>`, and **canary** displayed in bold. The browser is parsing the input as HTML.
+4. Sent a payload with no quotes, using the address bar:
+   ```
+   http://192.168.77.80/lookup?connection=<img src=x onerror=alert(document.domain)>
+   ```
+   An alert box showed `192.168.77.80`.
+5. Checked the page source for that payload. The **same input is handled two different ways**:
+   - `value="&lt;img src=x onerror=alert(document.domain)&gt;"`: escaped in the attribute, so it's safe there
+   - `<p class="lead">Showing statement history for connection ID: <img src=x onerror=alert(document.domain)>`: **raw in the paragraph, so it runs**
+6. Sent a payload with single quotes: `<script>alert('x')</script>`. The `'` broke the SQL query, and the page showed a **"Database error:"** box (MariaDB error 1064, with the full query `SELECT id, customerId, month, year, units, amount, status FROM bills WHERE customerId = '...'`). The error message includes the input without escaping it, so the `<script>` ran from inside the error box. **The error message is a second XSS sink.**
+
+**Evidence**
+
+📸 _Drop `T04-00-canary-reflected.png` here_: canary echoed on the page
+
+📸 _Drop `T04-01-view-source-canary-unescaped.png` here_: canary in the raw source, in two places
+
+📸 _Drop `T04-02-bold-canary-html-injection.png` here_: `<b>canary</b>` displayed as bold, so HTML is being injected
+
+📸 _Drop `T04-03-alert-document-domain.png` here_: the alert showing `192.168.77.80`
+
+📸 _Drop `T04-04-view-source-onerror-unescaped.png` here_: the payload escaped in `value=` but raw in `<p class="lead">`
+
+📸 _Drop `T04-05-alert-single-quote-payload.png` here_: the single-quote payload still runs
+
+📸 _Drop `T04-06-database-error-second-sink.png` here_: the Database error box leaks the SQL query and is a second sink
+
+**What this reveals to an attacker**
+- Anyone who clicks a crafted `/lookup` link runs the attacker's JavaScript on the eLECTRA site. Because `electra_session` has no `HttpOnly` flag (Task 2), that script can read the session cookie and take over the account.
+- The database error leaks the **database engine (MariaDB)**, the **table (`bills`)**, all **7 column names**, and the fact that the input sits **inside single quotes**. That is everything needed for the SQL injection in Task 8.
+
+**Root cause:** The template prints `connection` without escaping in the results heading and in the error message (Blade `{!! $q !!}` instead of `{{ $q }}`). It escapes the same value correctly in the input's `value` attribute.
+
+**Fix:** Escape output by default everywhere (`{{ }}`). Validate input on the server, since a connection ID is exactly 10 digits (`^[0-9]{10}$`). Add a `Content-Security-Policy` header. Show a generic error page in production (`APP_DEBUG=false`) instead of the SQL error.
 
 ---
 
