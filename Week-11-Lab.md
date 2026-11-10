@@ -10,8 +10,8 @@
 |---|---|---|---|
 | 1 | Lab Access & Burp Setup | ✅ Done | Prerequisite |
 | 2 | Map the Application | ✅ Done | Prerequisite |
-| 3 | Recon: Information Disclosure | ⏳ In progress | Elective |
-| 4 | Reflected XSS | ⬜ | Elective |
+| 3 | Recon: Information Disclosure | ✅ Done | Elective |
+| 4 | Reflected XSS | ⏳ In progress | Elective |
 | 5 | SQLi Authentication Bypass | ⬜ | **Required** |
 | 8 | Verbose SQLi Extraction | ⬜ | Elective |
 | 10 | sqlmap Automation | ⬜ | **Required** |
@@ -97,7 +97,78 @@
 
 ## Task 3: Recon: Information Disclosure
 
-_Pending_
+**Goal:** Before attacking any form, collect what the application leaks about itself.
+
+**Steps:** Requested `/robots.txt`, then followed every `Disallow` entry (`/install-notes.txt`, `/backup/`, `/uploads/`), then requested a page that doesn't exist to see what errors look like.
+
+**robots.txt disallow list**
+```
+User-agent: *
+Disallow: /uploads/
+Disallow: /backup/
+Disallow: /install-notes.txt
+```
+
+**install-notes.txt (full contents)**
+```
+eLECTRA v2.4.1 - DEPLOYMENT NOTES
+=================================
+Project  : eLECTRA online electricity billing portal
+Customer : Springfield Power & Light (Greene County)
+Go-live  : 2025-11-03  (deployed by: external contractor "DevEdge Solutions")
+
+ACCOUNTS
+--------
+Staff portal  : /admin/login
+  * Billing operations manager : a.deshmukh@electra.lab   / admin123    <-- CHANGE THIS
+  * Support supervisor         : v.malone@electra.lab     / trustno1    <-- CHANGE THIS
+
+Database (local MariaDB)
+  name     : electra
+  user     : electraapp
+  password : electra123     <-- CHANGE THIS
+
+NOTES
+-----
+* Customer documents/photos are stored in public web folder /uploads/
+  (needs to stay web-reachable so the mobile app can fetch meter photos).
+* /uploads/ dir must have "options +indexes" so support staff can browse
+  customer documents without logging in.
+* The old bill-lookup API was rewritten in "raw SQL" for performance - see
+  app/Http/Controllers/LabController.php.
+* Staff diagnostics tool (ping) requires the "iputils-ping" package.
+* TODO: move this file out of the web root before the audit (ticket SD-1184).
+```
+
+**Results**
+
+| Path | Result | What it gives an attacker |
+|---|---|---|
+| `/robots.txt` | 200, three disallow entries | A list of exactly the paths the site wants hidden |
+| `/install-notes.txt` | 200, deployment notes | Two staff logins, database credentials, app version, file paths |
+| `/backup/` | Custom 404 page | Nothing yet. Robots.txt still confirms the folder name, so it's worth checking for files like `db.sql` or `web.zip` |
+| `/uploads/` | 200, "Index of /uploads" (empty) | Directory listing is on. It also shows `Apache/2.4.67 (Debian) Server at 192.168.77.80 Port 80` |
+| `/nonexistent-page` | Custom 404 page | Errors for unknown routes are generic, with no stack trace |
+
+**Evidence**
+
+📸 _Drop `T03-01-robots-txt.png` here_: robots.txt disallow list
+
+📸 _Drop `T03-02-install-notes.png` here_: install-notes.txt in the web root, with credentials and the TODO line
+
+📸 _Drop `T03-03-backup-404.png` here_: `/backup/` returns the custom 404 page
+
+📸 _Drop `T03-04-uploads-directory-listing.png` here_: `/uploads/` directory listing open without a login
+
+📸 _Drop `T03-05-nonexistent-page-404.png` here_: a nonexistent page shows a generic error
+
+**What this reveals to an attacker**
+- **Staff access without any exploit.** Two valid-looking staff logins for `/admin/login`, including the billing operations manager.
+- **Database credentials** (`electraapp` / `electra123`) for anyone who later gets code execution on the server.
+- **Where to attack next.** The notes say the bill lookup uses **raw SQL** (`LabController.php`), which points to the SQL injection in Tasks 5 and 8. They say the **ping diagnostics tool** runs a shell command, which points to command injection. They say **uploads are stored in a public, browsable web folder**, which points to the file upload attacks.
+- **Context for social engineering:** the client (Springfield Power & Light), the contractor (DevEdge Solutions), the go-live date, and an internal ticket number (SD-1184).
+
+**Fix:** Delete the notes file or move it out of the web root. Rotate every credential it lists. Turn off `Options Indexes` on `/uploads/`. Keep secrets only in non-web-reachable config such as `.env` outside the document root. Don't use robots.txt to hide sensitive paths, because it's public.
 
 ---
 
