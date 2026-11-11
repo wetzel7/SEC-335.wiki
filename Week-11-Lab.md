@@ -97,7 +97,7 @@ the same form with the field highlighted in dev tools
 4. **Uploads are listed publicly.** `/uploads/` returns an Apache "Index of /uploads" page without a login.
 5. **Account changes need no confirmation.** The page says changes apply "immediately — no confirmation step required", with no current-password check.
 
-**What this reveals to an attacker:** Several pages take a `connection` parameter and are good injection candidates. Account and upload features are reachable as a customer. Because the session cookie has no `HttpOnly` flag, any XSS leads straight to account takeover.
+**What this reveals to an attacker:** Several pages take a `connection` parameter and are good injection candidates. Account and upload features are reachable as a customer. Because the session cookie has no `HttpOnly` flag, any XSS leads to account takeover.
 
 ---
 
@@ -173,10 +173,10 @@ install-notes.txt in the web root, with credentials and the TODO line
 a nonexistent page shows a generic error
 <img width="813" height="397" alt="T03-05-nonexistent-page-404" src="https://github.com/user-attachments/assets/a086374a-3d81-4c4e-b4e0-e483662357da" />
 
-**What this reveals to an attacker**
-- **Staff access without any exploit.** Two valid-looking staff logins for `/admin/login`, including the billing operations manager.
+**Impact**
+- Staff access without any exploit. Two valid-looking staff logins for `/admin/login`, including the billing operations manager.
 - **Database credentials** (`electraapp` / `electra123`) for anyone who later gets code execution on the server.
-- **Where to attack next.** The notes say the bill lookup uses **raw SQL** (`LabController.php`), which points to the SQL injection in Tasks 5 and 8. They say the **ping diagnostics tool** runs a shell command, which points to command injection. They say **uploads are stored in a public, browsable web folder**, which points to the file upload attacks.
+- Where to attack next. The notes say the bill lookup uses **raw SQL** (`LabController.php`), which points to the SQL injection in Tasks 5 and 8. They say the **ping diagnostics tool** runs a shell command, which points to command injection. They say **uploads are stored in a public, browsable web folder**, which points to the file upload attacks.
 - **Context for social engineering:** the client (Springfield Power & Light), the contractor (DevEdge Solutions), the go-live date, and an internal ticket number (SD-1184).
 
 **Fix:** Delete the notes file or move it out of the web root. Rotate every credential it lists. Turn off `Options Indexes` on `/uploads/`. Keep secrets only in non-web-reachable config such as `.env` outside the document root. Don't use robots.txt to hide sensitive paths, because it's public.
@@ -224,7 +224,7 @@ the single-quote payload still runs
 
 <img width="830" height="590" alt="T04-06-database-error-second-sink" src="https://github.com/user-attachments/assets/55e555a8-6acd-4b92-ada6-37f4fe3d2e17" />
 
-**What this reveals to an attacker**
+**Impact**
 - Anyone who clicks a crafted `/lookup` link runs the attacker's JavaScript on the eLECTRA site. Because `electra_session` has no `HttpOnly` flag (Task 2), that script can read the session cookie and take over the account.
 - The database error leaks the **database engine (MariaDB)**, the **table (`bills`)**, all **7 column names**, and the fact that the input sits **inside single quotes**. That is everything needed for the SQL injection in Task 8.
 
@@ -293,8 +293,8 @@ the staff Customer Directory, which lists every customer's name, email, connecti
 the staff Network Diagnostics (ping) tool, now reachable
 <img width="823" height="558" alt="T05-06-staff-network-diagnostics" src="https://github.com/user-attachments/assets/7c3560ec-70fd-4ec8-8b94-1d97a168b8c4" />
 
-**What this reveals to an attacker**
-- **Any customer account** can be entered by email address alone, and no password is needed.
+**Impact**
+- Any customer account can be entered by email address alone, and no password is needed.
 - **Full staff access**: issuing bills, changing the tariff rate, the whole customer directory (personal data), and a ping tool that runs server-side commands (a command injection candidate).
 - The debug page hands over source code, secrets, and file paths to anyone who sends one bad quote.
 
@@ -356,10 +356,10 @@ both staff accounts' names, emails, and hashes
 the error-based `EXTRACTVALUE` payload rejected by MariaDB (error 1105)
 <img width="512" height="258" alt="T08-08-extractvalue-blocked" src="https://github.com/user-attachments/assets/33206de1-386e-42ae-9dee-4d8840dba77e" />
 
-**What this reveals to an attacker**
+**Impact**
 - An **unauthenticated** visitor can read any table in the database. That includes every customer's and every staff member's password hash, plus the `password_resets` table.
-- **Passwords are unsalted MD5.** Identical passwords produce identical hashes, so you can spot reuse by eye: customer Thomas Bergen and staff supervisor Victor Malone share the same hash.
-- **Both staff hashes fall to a simple lookup**, and staff accounts give full control of billing.
+- Passwords are unsalted MD5. Identical passwords produce identical hashes, so you can spot reuse by eye: customer Thomas Bergen and staff supervisor Victor Malone share the same hash.
+- Both staff hashes fall to a simple lookup, and staff accounts give full control of billing.
 
 **Fix:** Use prepared statements for the `connection` lookup. Give the app's database account least privilege (no reading `admins` or `information_schema` from a public page). Allow only a 10-digit connection ID. Show a generic error page (`APP_DEBUG=false`). Store passwords with bcrypt or argon2id, never plain MD5.
 
@@ -436,8 +436,8 @@ the admins dump with both staff passwords cracked (`/lookup`)
 the admins dump pulled again through blind boolean extraction on `/quick/check`, which only ever answers FOUND or NOT FOUND (fresh session, so the passwords were cracked again rather than resumed)
 <img width="867" height="443" alt="T10-05-sqlmap-quickcheck-blind-admins-dump" src="https://github.com/user-attachments/assets/4fdc7bf8-ce20-4ca2-896c-26255d6e693b" />
 
-**What this reveals to an attacker**
-- Minutes of automation turn one unvalidated parameter into **every credential in the application**, and cracks most of them to plaintext.
+**Impact**
+- A few minutes of automation turned one unvalidated parameter into every credential in the application, and cracked most of them to plaintext.
 - Even a page that **shows no data** (`/quick/check`) leaks the whole database one bit at a time.
 - Weak, common passwords plus **unsalted MD5** mean a free, built-in wordlist cracks about 94% of accounts, including both staff.
 
@@ -461,7 +461,7 @@ the admins dump pulled again through blind boolean extraction on `/quick/check`,
 **Bypass.** A one-line PHP file saved as `shell.phtml` (it runs whatever command is passed in the `cmd` query parameter) was accepted by the photo form with no tampering needed, because this form only checks the filename. The green banner reported the stored path `/uploads/shell.phtml`. Requesting that file with a `cmd` parameter ran the command on the server.
 
 **Confirmed result**
-- `...?cmd=id` returned `uid=33(www-data) gid=33(www-data) groups=33(www-data)` — remote code execution as the web-server user.
+- `...?cmd=id` returned `uid=33(www-data) gid=33(www-data) groups=33(www-data)`. That is remote code execution as the web-server user.
 - `...?cmd=pwd` returned `/var/www/electra/public/uploads`, confirming the shell runs inside the web root.
 - The public `/uploads/` directory listing now shows `shell.phtml`, so the file is both stored and browsable without a login.
 
@@ -481,7 +481,7 @@ the admins dump pulled again through blind boolean extraction on `/quick/check`,
 `shell.phtml` accepted, banner shows `/uploads/shell.phtml`
 <img width="446" height="391" alt="T13-03-phtml-upload-success" src="https://github.com/user-attachments/assets/b2f81925-f04a-4d10-a5cd-e0022a7311f9" />
 
-`?cmd=id` returns `uid=33(www-data)` — RCE
+`?cmd=id` returns `uid=33(www-data)`, confirming RCE
 <img width="627" height="91" alt="T13-04-webshell-id-www-data" src="https://github.com/user-attachments/assets/541ea90c-fa9e-4e82-8bb1-a07a616cf1b3" />
 
 `?cmd=pwd` returns the uploads path inside the web root
@@ -490,9 +490,9 @@ the admins dump pulled again through blind boolean extraction on `/quick/check`,
 the public `/uploads/` listing now showing the uploaded file
 <img width="628" height="221" alt="T13-05b-uploads-listing-shell" src="https://github.com/user-attachments/assets/3fcb9ab4-f863-40f0-bcbb-0bf78911f093" />
 
-**What this reveals to an attacker**
-- A customer-level feature leads straight to **code execution on the server**. Combined with the `.env`/database credentials seen earlier, this is a full server compromise.
-- A blacklist is incomplete by design. It blocked `.php` but missed `.phtml` (and typically `.php5`, `.pht`, `.phar`), which Apache still runs as PHP.
+**Impact**
+- A customer-level feature leads to code execution on the server. Combined with the `.env`/database credentials seen earlier, this is a full server compromise.
+- A blacklist is never complete. It blocked `.php` but missed `.phtml` (and typically `.php5`, `.pht`, `.phar`), which Apache still runs as PHP.
 
 **Fix:** Allow-list only known-good types (`.jpg`, `.png`) and verify real file content, don't blacklist extensions. Store uploads **outside the web root** or on a non-executing store, and disable script execution in the upload directory (`php_admin_flag engine off`). Generate server-side filenames instead of keeping the user's.
 
