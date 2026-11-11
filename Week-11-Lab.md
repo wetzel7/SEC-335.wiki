@@ -207,7 +207,7 @@ a nonexistent page shows a generic error
 
 canary echoed on the page
 
-📸 _Drop
+canary in the raw source, in two places
 <img width="797" height="545" alt="T04-01-view-source-canary-unescaped" src="https://github.com/user-attachments/assets/f903e1c1-cf48-4940-b3c5-6bbdef77f153" />
  `T04-01-view-source-canary-unescaped.png` here_: canary in the raw source, in two places
 
