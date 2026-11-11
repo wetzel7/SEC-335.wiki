@@ -80,16 +80,16 @@
 
 **Evidence**
 
-📸 _Drop `T02-01-burp-site-map.png` here_: Burp site map of `192.168.77.80` with the full request list
+Burp site map of `192.168.77.80` with the full request list
 <img width="420" height="190" alt="T02-01b-burp-site-map-continued" src="https://github.com/user-attachments/assets/a4b35a10-e456-4c7a-b338-724bfcdcd1bc" />
 
-📸 _Drop `T02-01b-burp-site-map-continued.png` here_: the rest of the site map tree (`/quick/check`, `/register`, `/uploads`)
+the rest of the site map tree (`/quick/check`, `/register`, `/uploads`)
 <img width="1174" height="679" alt="T02-01-burp-site-map" src="https://github.com/user-attachments/assets/fc05c3c2-19c9-4fc7-8400-411663ea650e" />
 
-📸 _Drop `T02-02-hidden-id-field.png` here_: My Account form with the hidden field `name="id" value="1"`
+My Account form with the hidden field `name="id" value="1"`
 <img width="927" height="449" alt="T02-02-hidden-id-field" src="https://github.com/user-attachments/assets/3c9a17d8-220f-4b97-9929-13f2807cfb75" />
 
-📸 _Drop `T02-03-hidden-id-highlighted.png` here_: the same form with the field highlighted in dev tools
+the same form with the field highlighted in dev tools
 <img width="939" height="451" alt="T02-03-hidden-id-highlighted" src="https://github.com/user-attachments/assets/b1191fb9-0c62-4c8c-ba49-3f4a040ad7f9" />
 
 **Information leaks found**
@@ -160,19 +160,19 @@ NOTES
 
 **Evidence**
 
-📸 _Drop `T03-01-robots-txt.png` here_: robots.txt disallow list
+robots.txt disallow list
 <img width="362" height="148" alt="T03-01-robots-txt" src="https://github.com/user-attachments/assets/65712378-8a35-49a5-963d-a7514726d55e" />
 
-📸 _Drop `T03-02-install-notes.png` here_: install-notes.txt in the web root, with credentials and the TODO line
+install-notes.txt in the web root, with credentials and the TODO line
 <img width="563" height="430" alt="T03-02-install-notes" src="https://github.com/user-attachments/assets/b59e615e-b869-4fc9-9414-fcc96d35b246" />
 
-📸 _Drop `T03-03-backup-404.png` here_: `/backup/` returns the custom 404 page
+`/backup/` returns the custom 404 page
 <img width="821" height="434" alt="T03-03-backup-404" src="https://github.com/user-attachments/assets/f292e726-8ade-443a-8925-900c47f93166" />
 
-📸 _Drop `T03-04-uploads-directory-listing.png` here_: `/uploads/` directory listing open without a login
+`/uploads/` directory listing open without a login
 <img width="422" height="274" alt="T03-04-uploads-directory-listing" src="https://github.com/user-attachments/assets/b0febd81-cb0a-4f4c-a650-6612f81809b9" />
 
-📸 _Drop `T03-05-nonexistent-page-404.png` here_: a nonexistent page shows a generic error
+a nonexistent page shows a generic error
 <img width="813" height="397" alt="T03-05-nonexistent-page-404" src="https://github.com/user-attachments/assets/a086374a-3d81-4c4e-b4e0-e483662357da" />
 
 **What this reveals to an attacker**
@@ -205,26 +205,24 @@ NOTES
 
 **Evidence**
 
-📸 _Drop `T
-<img width="714" height="439" alt="T04-00-canary-reflected" src="https://github.com/user-attachments/assets/0236873e-bc45-4fbf-ac13-3fda1c04003c" />
-04-00-canary-reflected.png` here_: canary echoed on the page
+canary echoed on the page
 
 📸 _Drop
 <img width="797" height="545" alt="T04-01-view-source-canary-unescaped" src="https://github.com/user-attachments/assets/f903e1c1-cf48-4940-b3c5-6bbdef77f153" />
  `T04-01-view-source-canary-unescaped.png` here_: canary in the raw source, in two places
 
-📸 _Drop `T04-02-bold-canary-html-injection.png` here_: `<b>canary</b>` displayed as bold, so HTML is being inje
+`<b>canary</b>` displayed as bold, so HTML is being inje
 <img width="832" height="586" alt="T04-02-bold-canary-html-injection" src="https://github.com/user-attachments/assets/7a0bd284-7061-4e43-8838-defe88758f6c" />
 cted
 
-📸 _Drop `T04-03-alert-document-domain.png` here_: the alert showing `192.168.77.80`
+the alert showing `192.168.77.80`
 <img width="839" height="457" alt="T04-03-alert-document-domain" src="https://github.com/user-attachments/assets/86cc5eea-95ae-49fa-a2be-52a6afe10359" />
 
-📸 _Drop `T04-04-view-source-onerror-unescaped.png` here_: the payload escaped in `value=` but raw in `<p class="
+the payload escaped in `value=` but raw in `<p class="
 <img width="829" height="571" alt="T04-04-view-source-onerror-unescaped" src="https://github.com/user-attachments/assets/88558a92-69cd-403a-ab2e-b3800fdbfbda" />
 lead">`
 
-📸 _Drop `T04-05-alert-single-quote-payload.png` here_: the single-quote payload still runs
+the single-quote payload still runs
 <img width="836" height="588" alt="T04-05-alert-single-quote-payload" src="https://github.com/user-attachments/assets/34769c16-bf40-436b-9cf9-ff256263b472" />
 
 <img width="830" height="590" alt="T04-06-database-error-second-sink" src="https://github.com/user-attachments/assets/55e555a8-6acd-4b92-ada6-37f4fe3d2e17" />
@@ -277,30 +275,30 @@ SELECT * FROM users WHERE email = '' OR '1'='1'#' AND password = MD5('...') LIMI
 
 **Evidence**
 
-📸 _Drop `T05-01a-quote-comment-normal-failure.png` here_: `test'-- -` gives a normal failed login
+`test'-- -` gives a normal failed login
 <img width="490" height="284" alt="T05-01a-quote-comment-normal-failure" src="https://github.com/user-attachments/assets/343982da-29cc-41e1-9e1b-ca3d481cfdac" />
 
-📸 _Drop `T05-01b-login-whoops-sql-error.png` here_: an unbalanced quote crashes the query into the Laravel debug page
+an unbalanced quote crashes the query into the Laravel debug page
 <img width="841" height="594" alt="T05-01b-login-whoops-sql-error" src="https://github.com/user-attachments/assets/f19a2d95-1527-4c66-83de-fb9d94dca1fe" />
 
 
-📸 _Drop `T05-02-customer-bypass-marcus-dashboard.png` here_: the customer dashboard as Marcus Holloway; the browser's save-password prompt shows the payload as the "username"
+the customer dashboard as Marcus Holloway; the browser's save-password prompt shows the payload as the "username"
 <img width="833" height="560" alt="T05-02-customer-bypass-marcus-dashboard" src="https://github.com/user-attachments/assets/7b59e27d-3c23-4d6e-a607-9c923bcbec77" />
 
 
-📸 _Drop `T05-03-targeted-bypass-daniel-okafor.png` here_: a targeted bypass into Daniel Okafor's account
+a targeted bypass into Daniel Okafor's account
 <img width="807" height="491" alt="T05-03-targeted-bypass-daniel-okafor" src="https://github.com/user-attachments/assets/fbfc4c25-e588-45e1-99d8-988951c19be6" />
 
 
-📸 _Drop `T05-04-staff-bypass-billing-console.png` here_: the staff Billing Console as Anita Deshmukh, with no password
+the staff Billing Console as Anita Deshmukh, with no password
 <img width="825" height="573" alt="T05-04-staff-bypass-billing-console" src="https://github.com/user-attachments/assets/ddd44447-00be-44c9-8608-7cd04fba2fdf" />
 
 
-📸 _Drop `T05-05-staff-customer-directory.png` here_: the staff Customer Directory, which lists every customer's name, email, connection ID, and address
+the staff Customer Directory, which lists every customer's name, email, connection ID, and address
 <img width="825" height="568" alt="T05-05-staff-customer-directory" src="https://github.com/user-attachments/assets/2dd19658-db26-4c6d-b25d-fbce017a8be1" />
 
 
-📸 _Drop `T05-06-staff-network-diagnostics.png` here_: the staff Network Diagnostics (ping) tool, now reachable
+the staff Network Diagnostics (ping) tool, now reachable
 <img width="823" height="558" alt="T05-06-staff-network-diagnostics" src="https://github.com/user-attachments/assets/7c3560ec-70fd-4ec8-8b94-1d97a168b8c4" />
 
 
@@ -343,34 +341,34 @@ SELECT * FROM users WHERE email = '' OR '1'='1'#' AND password = MD5('...') LIMI
 
 **Evidence**
 
-📸 _Drop `T08-01-order-by-7-ok.png` here_: `ORDER BY 7` returns normally
+`ORDER BY 7` returns normally
 <img width="606" height="556" alt="T08-01-order-by-7-ok" src="https://github.com/user-attachments/assets/b3b1c419-6bf1-4617-ae08-8a3ec0d5a464" />
 
 
-📸 _Drop `T08-02-order-by-8-error.png` here_: `ORDER BY 8` gives "Unknown column '8'", so there are 7 columns
+`ORDER BY 8` gives "Unknown column '8'", so there are 7 columns
 <img width="738" height="353" alt="T08-02-order-by-8-error" src="https://github.com/user-attachments/assets/13f6aa89-3bef-4669-9ba8-aa94d076ff55" />
 
 
-📸 _Drop `T08-03-union-column-placement.png` here_: `UNION SELECT 1..7`, all columns displayed
+`UNION SELECT 1..7`, all columns displayed
 <img width="593" height="254" alt="T08-03-union-column-placement" src="https://github.com/user-attachments/assets/95c33cdb-7970-439f-bcd8-93ecd3a9b8fc" />
 
 
-📸 _Drop `T08-04-tables-information-schema.png` here_: table names from `information_schema.tables`
+table names from `information_schema.tables`
 <img width="579" height="314" alt="T08-04-tables-information-schema" src="https://github.com/user-attachments/assets/33ac48b9-1037-46b8-b8f9-645f2a997fd6" />
 
 
-📸 _Drop `T08-05-users-columns.png` here_: columns of the `users` table
+columns of the `users` table
 <img width="575" height="439" alt="T08-05-users-columns" src="https://github.com/user-attachments/assets/eb604e2d-4315-4c1b-bd1b-8ee78560c855" />
 
 
-📸 _Drop `T08-06-users-dump.png` here_: all 14 customers' names, emails, and MD5 password hashes
+all 14 customers' names, emails, and MD5 password hashes
 <img width="507" height="495" alt="T08-06-users-dump" src="https://github.com/user-attachments/assets/5a0f8046-4242-4885-9ebe-1262bf8df31f" />
 
-📸 _Drop `T08-07-admins-dump.png` here_: both staff accounts' names, emails, and hashes
+both staff accounts' names, emails, and hashes
 <img width="502" height="232" alt="T08-07-admins-dump" src="https://github.com/user-attachments/assets/9e9c565f-06fc-49cf-97ec-591e4f7fea88" />
 
 
-📸 _Drop `T08-08-extractvalue-blocked.png` here_: the error-based `EXTRACTVALUE` payload rejected by MariaDB (error 1105)
+the error-based `EXTRACTVALUE` payload rejected by MariaDB (error 1105)
 <img width="512" height="258" alt="T08-08-extractvalue-blocked" src="https://github.com/user-attachments/assets/33206de1-386e-42ae-9dee-4d8840dba77e" />
 
 
@@ -439,23 +437,23 @@ The `admins` table also holds a **`rate` column (9.25)**, the tariff that bills 
 
 **Evidence**
 
-📸 _Drop `T10-01-sqlmap-injection-points.png` here_: the injection-point block (boolean, error, time, and UNION) and the DBMS fingerprint
+the injection-point block (boolean, error, time, and UNION) and the DBMS fingerprint
 <img width="472" height="493" alt="T10-01-sqlmap-injection-points" src="https://github.com/user-attachments/assets/0bba595d-e944-4eef-bad2-116d3747089c" />
 
 
-📸 _Drop `T10-02-sqlmap-tables.png` here_: the 4 tables in `electra`
+the 4 tables in `electra`
 <img width="683" height="269" alt="T10-02-sqlmap-tables" src="https://github.com/user-attachments/assets/67b70793-b3fc-438b-a86d-eb3ba890a8b4" />
 
 
-📸 _Drop `T10-03-sqlmap-users-dump-cracked.png` here_: the users dump with 13 of 14 passwords cracked
+the users dump with 13 of 14 passwords cracked
 <img width="802" height="448" alt="T10-03-sqlmap-users-dump-cracked" src="https://github.com/user-attachments/assets/eff81d15-bc31-41e7-8005-aa364c78e0b7" />
 
 
-📸 _Drop `T10-04-sqlmap-admins-dump-cracked.png` here_: the admins dump with both staff passwords cracked (`/lookup`)
+the admins dump with both staff passwords cracked (`/lookup`)
 <img width="862" height="444" alt="T10-04-sqlmap-admins-dump-cracked" src="https://github.com/user-attachments/assets/e1141a65-b049-4071-b2d7-7cfa3eb456bc" />
 
 
-📸 _Drop `T10-05-sqlmap-quickcheck-blind-admins-dump.png` here_: the admins dump pulled again through blind boolean extraction on `/quick/check`, which only ever answers FOUND or NOT FOUND (fresh session, so the passwords were cracked again rather than resumed)
+the admins dump pulled again through blind boolean extraction on `/quick/check`, which only ever answers FOUND or NOT FOUND (fresh session, so the passwords were cracked again rather than resumed)
 <img width="867" height="443" alt="T10-05-sqlmap-quickcheck-blind-admins-dump" src="https://github.com/user-attachments/assets/4fdc7bf8-ce20-4ca2-896c-26255d6e693b" />
 
 
@@ -511,11 +509,11 @@ The `admins` table also holds a **`rate` column (9.25)**, the tariff that bills 
 <img width="627" height="91" alt="T13-04-webshell-id-www-data" src="https://github.com/user-attachments/assets/541ea90c-fa9e-4e82-8bb1-a07a616cf1b3" />
 
 
-📸 _Drop `T13-05a-webshell-pwd.png` here_: `?cmd=pwd` returns the uploads path inside the web root
+`?cmd=pwd` returns the uploads path inside the web root
 <img width="615" height="81" alt="T13-05a-webshell-pwd" src="https://github.com/user-attachments/assets/f83a5e98-d47f-4f7e-a943-a07c06806acd" />
 
 
-📸 _Drop `T13-05b-uploads-listing-shell.png` here_: the public `/uploads/` listing now showing the uploaded file
+the public `/uploads/` listing now showing the uploaded file
 <img width="628" height="221" alt="T13-05b-uploads-listing-shell" src="https://github.com/user-attachments/assets/3fcb9ab4-f863-40f0-bcbb-0bf78911f093" />
 
 
