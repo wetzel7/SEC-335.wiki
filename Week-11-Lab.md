@@ -35,8 +35,6 @@
 
 <img width="867" height="614" alt="T01-02-repeater-roundtrip" src="https://github.com/user-attachments/assets/ab5bc5db-b667-4aaa-9a7c-81e9bce95991" />
 
-
-
 **Observations from the first response**
 - `Server: Apache/2.4.67 (Debian)`: the server version is exposed in a response header.
 - `Set-Cookie: electra_session=...; path=/`: no `HttpOnly`, `Secure`, or `SameSite` flags are set on the session cookie.
@@ -209,7 +207,6 @@ canary echoed on the page
 
 canary in the raw source, in two places
 <img width="797" height="545" alt="T04-01-view-source-canary-unescaped" src="https://github.com/user-attachments/assets/f903e1c1-cf48-4940-b3c5-6bbdef77f153" />
- `T04-01-view-source-canary-unescaped.png` here_: canary in the raw source, in two places
 
 `<b>canary</b>` displayed as bold, so HTML is being inje
 <img width="832" height="586" alt="T04-02-bold-canary-html-injection" src="https://github.com/user-attachments/assets/7a0bd284-7061-4e43-8838-defe88758f6c" />
@@ -281,26 +278,20 @@ SELECT * FROM users WHERE email = '' OR '1'='1'#' AND password = MD5('...') LIMI
 an unbalanced quote crashes the query into the Laravel debug page
 <img width="841" height="594" alt="T05-01b-login-whoops-sql-error" src="https://github.com/user-attachments/assets/f19a2d95-1527-4c66-83de-fb9d94dca1fe" />
 
-
 the customer dashboard as Marcus Holloway; the browser's save-password prompt shows the payload as the "username"
 <img width="833" height="560" alt="T05-02-customer-bypass-marcus-dashboard" src="https://github.com/user-attachments/assets/7b59e27d-3c23-4d6e-a607-9c923bcbec77" />
-
 
 a targeted bypass into Daniel Okafor's account
 <img width="807" height="491" alt="T05-03-targeted-bypass-daniel-okafor" src="https://github.com/user-attachments/assets/fbfc4c25-e588-45e1-99d8-988951c19be6" />
 
-
 the staff Billing Console as Anita Deshmukh, with no password
 <img width="825" height="573" alt="T05-04-staff-bypass-billing-console" src="https://github.com/user-attachments/assets/ddd44447-00be-44c9-8608-7cd04fba2fdf" />
-
 
 the staff Customer Directory, which lists every customer's name, email, connection ID, and address
 <img width="825" height="568" alt="T05-05-staff-customer-directory" src="https://github.com/user-attachments/assets/2dd19658-db26-4c6d-b25d-fbce017a8be1" />
 
-
 the staff Network Diagnostics (ping) tool, now reachable
 <img width="823" height="558" alt="T05-06-staff-network-diagnostics" src="https://github.com/user-attachments/assets/7c3560ec-70fd-4ec8-8b94-1d97a168b8c4" />
-
 
 **What this reveals to an attacker**
 - **Any customer account** can be entered by email address alone, and no password is needed.
@@ -344,22 +335,17 @@ the staff Network Diagnostics (ping) tool, now reachable
 `ORDER BY 7` returns normally
 <img width="606" height="556" alt="T08-01-order-by-7-ok" src="https://github.com/user-attachments/assets/b3b1c419-6bf1-4617-ae08-8a3ec0d5a464" />
 
-
 `ORDER BY 8` gives "Unknown column '8'", so there are 7 columns
 <img width="738" height="353" alt="T08-02-order-by-8-error" src="https://github.com/user-attachments/assets/13f6aa89-3bef-4669-9ba8-aa94d076ff55" />
-
 
 `UNION SELECT 1..7`, all columns displayed
 <img width="593" height="254" alt="T08-03-union-column-placement" src="https://github.com/user-attachments/assets/95c33cdb-7970-439f-bcd8-93ecd3a9b8fc" />
 
-
 table names from `information_schema.tables`
 <img width="579" height="314" alt="T08-04-tables-information-schema" src="https://github.com/user-attachments/assets/33ac48b9-1037-46b8-b8f9-645f2a997fd6" />
 
-
 columns of the `users` table
 <img width="575" height="439" alt="T08-05-users-columns" src="https://github.com/user-attachments/assets/eb604e2d-4315-4c1b-bd1b-8ee78560c855" />
-
 
 all 14 customers' names, emails, and MD5 password hashes
 <img width="507" height="495" alt="T08-06-users-dump" src="https://github.com/user-attachments/assets/5a0f8046-4242-4885-9ebe-1262bf8df31f" />
@@ -367,10 +353,8 @@ all 14 customers' names, emails, and MD5 password hashes
 both staff accounts' names, emails, and hashes
 <img width="502" height="232" alt="T08-07-admins-dump" src="https://github.com/user-attachments/assets/9e9c565f-06fc-49cf-97ec-591e4f7fea88" />
 
-
 the error-based `EXTRACTVALUE` payload rejected by MariaDB (error 1105)
 <img width="512" height="258" alt="T08-08-extractvalue-blocked" src="https://github.com/user-attachments/assets/33206de1-386e-42ae-9dee-4d8840dba77e" />
-
 
 **What this reveals to an attacker**
 - An **unauthenticated** visitor can read any table in the database. That includes every customer's and every staff member's password hash, plus the `password_resets` table.
@@ -440,22 +424,17 @@ The `admins` table also holds a **`rate` column (9.25)**, the tariff that bills 
 the injection-point block (boolean, error, time, and UNION) and the DBMS fingerprint
 <img width="472" height="493" alt="T10-01-sqlmap-injection-points" src="https://github.com/user-attachments/assets/0bba595d-e944-4eef-bad2-116d3747089c" />
 
-
 the 4 tables in `electra`
 <img width="683" height="269" alt="T10-02-sqlmap-tables" src="https://github.com/user-attachments/assets/67b70793-b3fc-438b-a86d-eb3ba890a8b4" />
-
 
 the users dump with 13 of 14 passwords cracked
 <img width="802" height="448" alt="T10-03-sqlmap-users-dump-cracked" src="https://github.com/user-attachments/assets/eff81d15-bc31-41e7-8005-aa364c78e0b7" />
 
-
 the admins dump with both staff passwords cracked (`/lookup`)
 <img width="862" height="444" alt="T10-04-sqlmap-admins-dump-cracked" src="https://github.com/user-attachments/assets/e1141a65-b049-4071-b2d7-7cfa3eb456bc" />
 
-
 the admins dump pulled again through blind boolean extraction on `/quick/check`, which only ever answers FOUND or NOT FOUND (fresh session, so the passwords were cracked again rather than resumed)
 <img width="867" height="443" alt="T10-05-sqlmap-quickcheck-blind-admins-dump" src="https://github.com/user-attachments/assets/4fdc7bf8-ce20-4ca2-896c-26255d6e693b" />
-
 
 **What this reveals to an attacker**
 - Minutes of automation turn one unvalidated parameter into **every credential in the application**, and cracks most of them to plaintext.
@@ -493,10 +472,8 @@ the admins dump pulled again through blind boolean extraction on `/quick/check`,
 `.php` rejected, the error naming the blocked extension
 <img width="464" height="167" alt="T13-01-blocked-x-php" src="https://github.com/user-attachments/assets/9294da99-ab8e-4603-9b8f-bb9793d4ecd2" />
 
-
 `x.PhP` rejected, so matching ignores case
 <img width="436" height="161" alt="T13-02a-blocked-x-PhP-case" src="https://github.com/user-attachments/assets/8d3c8b7b-0ad9-4013-b7b7-6c051a136a7d" />
-
 
 `x.php.jpg` rejected, so the filter matches `.php` anywhere in the name
 <img width="434" height="171" alt="T13-02b-blocked-x-php-jpg-double-ext" src="https://github.com/user-attachments/assets/43fd4046-b0d1-47fa-82e3-d561c986bb80" />
@@ -504,18 +481,14 @@ the admins dump pulled again through blind boolean extraction on `/quick/check`,
 `shell.phtml` accepted, banner shows `/uploads/shell.phtml`
 <img width="446" height="391" alt="T13-03-phtml-upload-success" src="https://github.com/user-attachments/assets/b2f81925-f04a-4d10-a5cd-e0022a7311f9" />
 
-
 `?cmd=id` returns `uid=33(www-data)` — RCE
 <img width="627" height="91" alt="T13-04-webshell-id-www-data" src="https://github.com/user-attachments/assets/541ea90c-fa9e-4e82-8bb1-a07a616cf1b3" />
-
 
 `?cmd=pwd` returns the uploads path inside the web root
 <img width="615" height="81" alt="T13-05a-webshell-pwd" src="https://github.com/user-attachments/assets/f83a5e98-d47f-4f7e-a943-a07c06806acd" />
 
-
 the public `/uploads/` listing now showing the uploaded file
 <img width="628" height="221" alt="T13-05b-uploads-listing-shell" src="https://github.com/user-attachments/assets/3fcb9ab4-f863-40f0-bcbb-0bf78911f093" />
-
 
 **What this reveals to an attacker**
 - A customer-level feature leads straight to **code execution on the server**. Combined with the `.env`/database credentials seen earlier, this is a full server compromise.
