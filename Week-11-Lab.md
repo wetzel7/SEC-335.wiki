@@ -15,7 +15,7 @@
 | 5 | SQLi Authentication Bypass | ✅ Done | **Required** |
 | 8 | Verbose SQLi Extraction | ✅ Done | Elective |
 | 10 | sqlmap Automation | ✅ Done | **Required** |
-| 13 | Upload Filter Bypass | ⏳ In progress | **Required** |
+| 13 | Upload Filter Bypass | ✅ Done | **Required** |
 
 ---
 
