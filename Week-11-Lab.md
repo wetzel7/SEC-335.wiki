@@ -4,21 +4,6 @@
 **Attacker box:** Kali Linux, Burp Suite Community and its built-in browser
 **Starter account:** `m.holloway@electra.lab` (customer)
 
-## Task Overview
-
-| Task | Exercise | Status | Graded |
-|---|---|---|---|
-| 1 | Lab Access & Burp Setup | ✅ Done | Prerequisite |
-| 2 | Map the Application | ✅ Done | Prerequisite |
-| 3 | Recon: Information Disclosure | ✅ Done | Elective |
-| 4 | Reflected XSS | ✅ Done | Elective |
-| 5 | SQLi Authentication Bypass | ✅ Done | **Required** |
-| 8 | Verbose SQLi Extraction | ✅ Done | Elective |
-| 10 | sqlmap Automation | ✅ Done | **Required** |
-| 13 | Upload Filter Bypass | ✅ Done | **Required** |
-
----
-
 ## Task 1: Lab Access & Burp Suite Setup
 
 **Goal:** Send all browser traffic through Burp so requests can be intercepted, tampered with, and replayed.
