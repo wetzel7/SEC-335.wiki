@@ -411,10 +411,65 @@ The `admins` table also holds a **`rate` column (9.25)**, the tariff that bills 
 
 ## Task 13: Upload Filter Bypass (Required)
 
-_Pending_
+**Goal:** Work out what the **Upload profile photo** form actually checks, then get past it to run code on the server.
+
+**Fingerprinting the filter** (each try is just a differently named file uploaded with Upload Photo):
+
+| Filename tried | Result | What it tells me |
+|---|---|---|
+| `x.php` | Blocked: "File type not allowed: .php" | A blacklist exists, and the error names the blocked extension |
+| `x.PhP` | Blocked: ".php" | Matching is **case-insensitive** |
+| `x.php.jpg` | Blocked: ".php" | The filter looks for `.php` **anywhere in the name**, not just the final extension |
+| `shell.phtml` | **Accepted** | `.phtml` is not on the blacklist, and Apache still executes it as PHP |
+
+**Bypass.** A one-line PHP file saved as `shell.phtml` (it runs whatever command is passed in the `cmd` query parameter) was accepted by the photo form with no tampering needed, because this form only checks the filename. The green banner reported the stored path `/uploads/shell.phtml`. Requesting that file with a `cmd` parameter ran the command on the server.
+
+**Confirmed result**
+- `...?cmd=id` returned `uid=33(www-data) gid=33(www-data) groups=33(www-data)` — remote code execution as the web-server user.
+- `...?cmd=pwd` returned `/var/www/electra/public/uploads`, confirming the shell runs inside the web root.
+- The public `/uploads/` directory listing now shows `shell.phtml`, so the file is both stored and browsable without a login.
+
+**Why this form needed no Burp.** The first form (Task 7) checks the declared Content-Type, which the browser sets honestly, so it needs a tampered header. This second form checks only the filename, so simply choosing an executable extension the blacklist missed is enough.
+
+**Evidence**
+
+📸 _Drop `T13-01-blocked-x-php.png` here_: `.php` rejected, the error naming the blocked extension
+
+📸 _Drop `T13-02a-blocked-x-PhP-case.png` here_: `x.PhP` rejected, so matching ignores case
+
+📸 _Drop `T13-02b-blocked-x-php-jpg-double-ext.png` here_: `x.php.jpg` rejected, so the filter matches `.php` anywhere in the name
+
+📸 _Drop `T13-03-phtml-upload-success.png` here_: `shell.phtml` accepted, banner shows `/uploads/shell.phtml`
+
+📸 _Drop `T13-04-webshell-id-www-data.png` here_: `?cmd=id` returns `uid=33(www-data)` — RCE
+
+📸 _Drop `T13-05a-webshell-pwd.png` here_: `?cmd=pwd` returns the uploads path inside the web root
+
+📸 _Drop `T13-05b-uploads-listing-shell.png` here_: the public `/uploads/` listing now showing the uploaded file
+
+**What this reveals to an attacker**
+- A customer-level feature leads straight to **code execution on the server**. Combined with the `.env`/database credentials seen earlier, this is a full server compromise.
+- A blacklist is incomplete by design. It blocked `.php` but missed `.phtml` (and typically `.php5`, `.pht`, `.phar`), which Apache still runs as PHP.
+
+**Fix:** Allow-list only known-good types (`.jpg`, `.png`) and verify real file content, don't blacklist extensions. Store uploads **outside the web root** or on a non-executing store, and disable script execution in the upload directory (`php_admin_flag engine off`). Generate server-side filenames instead of keeping the user's.
 
 ---
 
 ## Remediation Summary
 
-_Completed at the end of the lab._
+Across every task, the same handful of root causes appear. Fixing these would close most of the lab:
+
+| Root cause | Seen in | Fix |
+|---|---|---|
+| Raw SQL built from user input | Tasks 5, 8, 10 | Parameterized queries / prepared statements |
+| Unescaped output | Task 4 | Escape by default (`{{ }}`), add a Content-Security-Policy |
+| Client-controlled record id | Task 2 (hidden `id`) | Derive the record from the authenticated session |
+| Unsalted MD5 passwords | Tasks 8, 10 | bcrypt / argon2id, password policy, breach checks |
+| Blacklist upload filter + executable upload dir | Task 13 | Allow-list types, verify content, store outside web root, disable script execution |
+| Secrets and notes in the web root | Task 3 | Move out of web root, rotate credentials, disable directory indexing |
+| Debug mode in production | Tasks 4, 5 | `APP_DEBUG=false`, generic error pages |
+| Session cookie without flags | Task 2 | `HttpOnly`, `Secure`, `SameSite` |
+
+**Six graded tasks complete:** 5, 10, 13 (required) + 3, 4, 8 (electives). Tasks 1 and 2 were the ungraded prerequisites.
+
+Prepared statements, output escaping, server-side authorization, upload allow-listing, HttpOnly cookies, and `APP_DEBUG=false` together would neutralize nearly every finding above.
