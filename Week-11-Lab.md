@@ -97,7 +97,7 @@ the same form with the field highlighted in dev tools
 4. **Uploads are listed publicly.** `/uploads/` returns an Apache "Index of /uploads" page without a login.
 5. **Account changes need no confirmation.** The page says changes apply "immediately — no confirmation step required", with no current-password check.
 
-**What this reveals to an attacker:** Several pages take a `connection` parameter and are good injection candidates. Account and upload features are reachable as a customer. Because the session cookie has no `HttpOnly` flag, any XSS leads to account takeover.
+**Impact:** Several pages take a `connection` parameter and are good injection candidates. Account and upload features are reachable as a customer. Because the session cookie has no `HttpOnly` flag, any XSS leads to account takeover.
 
 ---
 
