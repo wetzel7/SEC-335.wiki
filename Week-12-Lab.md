@@ -83,10 +83,14 @@ which is `a_id = ' OR '1'='1'#`, password `x`.
 
 <!-- Screenshot 1c: Burp request with the injected a_id -->
 
+<img width="671" height="487" alt="image" src="https://github.com/user-attachments/assets/8eabb2d9-472a-4504-9845-1c98135d58ac" />
+
 ### Result
 The query becomes `select * from t_admin where ad_id='' OR '1'='1'#...` — the `#` comments out the password check, the WHERE is always true, and the first admin row is returned. The response logs in to `admin.php` as **admin** (Administration Cell): the full applicant list, accept/reject controls, Enter Marks, Enter OMR, Add New Manager.
 
 <!-- Screenshot 1d: admin dashboard after the bypass -->
+
+<img width="893" height="556" alt="image" src="https://github.com/user-attachments/assets/a18e128d-4ab8-435b-b36a-4f5ea9e0b461" />
 
 **Additional instances (same root cause, not separate findings):** `viewform.php?id=` (`s_id='$getid'`), `viewdoc.php?id=`, `readID.php` (`s_id like '".$_POST['keyword']."%'`).
 
@@ -110,6 +114,9 @@ Baseline: `host=127.0.0.1` returns normal ping output.
 
 <!-- Screenshot 2a: tools.php baseline ping of 127.0.0.1 -->
 
+<img width="841" height="520" alt="image" src="https://github.com/user-attachments/assets/e1db2d69-a78c-463b-af23-115be44d7067" />
+
+
 ### Request
 ```
 GET /tools.php?host=127.0.0.1;+id
@@ -131,7 +138,12 @@ $host = "localhost"; $user = "root"; $password = ""; $database = "oas";
 MySQL root with an empty password, so the RCE also grants full database access (`mysql -u root oas`).
 
 <!-- Screenshot 2b: 127.0.0.1; id returning www-data -->
+
+<img width="811" height="568" alt="image" src="https://github.com/user-attachments/assets/a159149f-8b65-41e7-8f22-e0d318ebb700" />
+
 <!-- Screenshot 2c: reading dbcontroller.php (root / empty password / oas) -->
+
+<img width="682" height="588" alt="image" src="https://github.com/user-attachments/assets/ba0ebe27-8154-4c5c-a71f-43348f455b84" />
 
 ### Root Cause
 The `host` value is concatenated into a shell command (e.g. `shell_exec("ping -c 2 ".$host)`) with no validation or escaping, so shell metacharacters like `;` run attacker commands.
@@ -151,6 +163,9 @@ The admission-form fields are stored in the database and echoed back into later 
 
 <!-- Screenshot 3a: payload entered in the form field -->
 
+<img width="446" height="151" alt="image" src="https://github.com/user-attachments/assets/43a63461-c410-4187-aabd-0bbcfd7c9249" />
+
+
 ### Request
 A quote-free payload was used so it survives the SQL INSERT:
 
@@ -162,6 +177,8 @@ A quote-free payload was used so it survives the SQL INSERT:
 When the record is rendered, the browser runs the script. `alert(document.domain)` fired showing `192.168.77.90` on both `homepageuser.php` (the applicant's own view) and `viewform.php?id=CUTM00016`. Because `viewform.php` is the page the **admin** uses to review applications, the script executes in the administrator's browser session.
 
 <!-- Screenshot 3b: alert firing on homepageuser.php -->
+
+
 <!-- Screenshot 3c: alert firing on viewform.php -->
 
 ### Root Cause
