@@ -64,8 +64,13 @@ $res   = mysqli_fetch_row($query);
 
 Table `t_admin`, columns `ad_id` / `ad_pswd`, with no escaping or parameterization.
 
-<!-- Screenshot 1a: adminlogin.php form -->
+1a 
+
+<img width="1127" height="774" alt="image" src="https://github.com/user-attachments/assets/e3ca9130-14fd-46c3-8e85-751981e47011" />
+
 <!-- Screenshot 1b: source showing the concatenated query -->
+
+<img width="1135" height="646" alt="image" src="https://github.com/user-attachments/assets/7e84980b-9abf-4882-b1f8-70e9df7b2400" />
 
 ### Request
 The admin ID field enforces a letters/numbers-only rule in **client-side JavaScript** only ("User ID / password may contain only letters, numbers and . _ @ -"). Submitting a clean value and editing it in Burp bypasses the check entirely. The forwarded request body:
