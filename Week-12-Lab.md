@@ -86,7 +86,7 @@ which is `a_id = ' OR '1'='1'#`, password `x`.
 <img width="671" height="487" alt="image" src="https://github.com/user-attachments/assets/8eabb2d9-472a-4504-9845-1c98135d58ac" />
 
 ### Result
-The query becomes `select * from t_admin where ad_id='' OR '1'='1'#...` — the `#` comments out the password check, the WHERE is always true, and the first admin row is returned. The response logs in to `admin.php` as **admin** (Administration Cell): the full applicant list, accept/reject controls, Enter Marks, Enter OMR, Add New Manager.
+The query becomes `select * from t_admin where ad_id='' OR '1'='1'#...`, so the `#` comments out the password check, the WHERE is always true, and the first admin row is returned. The response logs in to `admin.php` as **admin** (Administration Cell): the full applicant list, accept/reject controls, Enter Marks, Enter OMR, Add New Manager.
 
 <!-- Screenshot 1d: admin dashboard after the bypass -->
 
@@ -218,7 +218,7 @@ Cookie: PHPSESSID=<applicant A's session>
 ```
 
 ### Result
-While logged in as applicant A (CUTM00016), requesting `id=CUTM00015` returned **Karan Singh's** full application — name, ID, phone, father's and mother's names/occupations/mobiles, parents' income (585000), sex — a student never registered by me. Any `CUTM000NN` value exposes that applicant's record.
+While logged in as applicant A (CUTM00016), requesting `id=CUTM00015` returned **Karan Singh's** full application: name, ID, phone, father's and mother's names/occupations/mobiles, parents' income (585000), sex. This is a student I never registered. Any `CUTM000NN` value exposes that applicant's record.
 
 <!-- Screenshot 4b: another applicant's record in A's session -->
 
@@ -229,7 +229,7 @@ While logged in as applicant A (CUTM00016), requesting `id=CUTM00015` returned *
 The page trusts the `id` from the URL and never verifies ownership against the session. The session proves who you are, but the page never asks whether you are allowed to see this record.
 
 ### Security Impact
-Any registered applicant can enumerate every other applicant's PII by counting through sequential IDs — a mass data breach with no special tools. (If the page also renders with no session, add CWE-862 Missing Authorization.)
+Any registered applicant can enumerate every other applicant's PII by counting through sequential IDs, a mass data breach with no special tools. (If the page also renders with no session, add CWE-862 Missing Authorization.)
 
 ### Remediation
 Authorize every object access on the server, scoping the query to the session owner (`WHERE s_id = ? AND owner = ?`), with a separate role-checked path for admins.
@@ -253,7 +253,7 @@ Directory indexing is enabled (`Options Indexes`), uploads sit in the web root, 
 |---|---|
 | Weak DB credentials | root / empty password (confirmed via RCE) |
 | Client-side-only input validation | adminlogin.php charset rule enforced in JS only; bypassed in Burp |
-| Broken authentication | index.php reportedly accepts any password for a valid applicant ID (candidate) |
+| Broken authentication | index.php accepts any password for a valid applicant ID (noted during recon; not re-tested on this instance) |
 | Sequential/predictable IDs | CUTM000NN increments by one, enabling enumeration |
 
 ## References
