@@ -178,8 +178,11 @@ When the record is rendered, the browser runs the script. `alert(document.domain
 
 <!-- Screenshot 3b: alert firing on homepageuser.php -->
 
+<img width="874" height="484" alt="image" src="https://github.com/user-attachments/assets/98d49d3f-dd89-4063-a34c-115c9c25251a" />
 
 <!-- Screenshot 3c: alert firing on viewform.php -->
+
+<img width="898" height="397" alt="image" src="https://github.com/user-attachments/assets/2c765941-d6e1-4f14-b6f5-80f492dedbee" />
 
 ### Root Cause
 The stored field is echoed into the page (e.g. `echo $row['father_name'];`) without `htmlspecialchars()`, so injected markup is parsed as HTML.
@@ -206,6 +209,8 @@ The `id` is the `CUTM000NN` student ID, which is sequential and therefore predic
 
 <!-- Screenshot 4a: own record, viewform.php?id=CUTM00016 -->
 
+<img width="894" height="482" alt="image" src="https://github.com/user-attachments/assets/adb14c8e-40d9-48a7-bce9-a8a74617cde0" />
+
 ### Request
 ```
 GET /viewform.php?id=CUTM00015
@@ -216,6 +221,9 @@ Cookie: PHPSESSID=<applicant A's session>
 While logged in as applicant A (CUTM00016), requesting `id=CUTM00015` returned **Karan Singh's** full application — name, ID, phone, father's and mother's names/occupations/mobiles, parents' income (585000), sex — a student never registered by me. Any `CUTM000NN` value exposes that applicant's record.
 
 <!-- Screenshot 4b: another applicant's record in A's session -->
+
+<img width="835" height="513" alt="image" src="https://github.com/user-attachments/assets/3b173721-0acc-4165-816a-4499c3ce0b02" />
+
 
 ### Root Cause
 The page trusts the `id` from the URL and never verifies ownership against the session. The session proves who you are, but the page never asks whether you are allowed to see this record.
@@ -233,6 +241,8 @@ Authorize every object access on the server, scoping the query to the session ow
 The three upload directories have Apache directory listing enabled and expose other users' files (photos, assignments, documents) to anyone with no login. `/install-notes.txt` and `/robots.txt` are reachable. The database connects as MySQL **root with an empty password** (from `dbcontroller.php`), and the server banner leaks `Apache/2.4.67 (Debian)`.
 
 <!-- Screenshot 5a: Index of /studentproof (or /studentpic) with no login -->
+
+<img width="1091" height="599" alt="image" src="https://github.com/user-attachments/assets/5291cad0-dfe2-46b0-ace8-89c65a2d9c38" />
 
 ### Root Cause / Remediation
 Directory indexing is enabled (`Options Indexes`), uploads sit in the web root, and development leftovers remain. Disable indexing (`Options -Indexes`), move uploads out of the web root, delete leftover files, set a non-root least-privilege DB account with a strong password, and turn off verbose errors (`display_errors = Off`).
