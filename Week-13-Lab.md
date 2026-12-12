@@ -29,10 +29,24 @@
 **Evidence**
 
 > 📷 `T01-01-position-probes.png` — ping to DC succeeds; nc probes show 88/389/445 all open
+<img width="900" height="485" alt="T01-01-position-probes" src="https://github.com/user-attachments/assets/fd93cd0b-53d6-4b8b-9037-d3a460c8249d" />
+
 > 📷 `T01-02-mesh-ip.png` — `ip a` confirms mesh IP 192.168.77.60 on tun0
+<img width="900" height="501" alt="T01-02-mesh-ip" src="https://github.com/user-attachments/assets/0b46c19e-4f2b-4566-ad84-6066cf15c6c0" />
+
+
+
 > 📷 `T01-03-krb5-conf.png` — /tmp/krb5.conf written and KRB5_CONFIG exported
+<img width="900" height="640" alt="T01-03-krb5-conf" src="https://github.com/user-attachments/assets/cdb21a6c-11c1-4d4a-94e5-6d10a82e3bc3" />
+
+
 > 📷 `T01-04-rdp-win11.png` — xfreerdp session into ws08-win11
+<img width="900" height="653" alt="T01-04-rdp-win11" src="https://github.com/user-attachments/assets/dfe8b8ae-e8cd-4fbb-a456-16f9ed863142" />
+
+
 > 📷 `T01-05-network-map.png` — hand-drawn three-machine map
+<img width="2016" height="1588" alt="T01-05-network-map" src="https://github.com/user-attachments/assets/f7159da2-3ab8-4c76-ba07-822dc22622c4" />
+
 
 **What each open port enables**
 
@@ -53,6 +67,8 @@
 **Evidence**
 
 > 📷 `T02-01-kerberos-diagram.png` — AS-REQ/AS-REP → TGS-REQ/TGS-REP → AP-REQ, krbtgt key and service-account key labeled
+<img width="2016" height="1618" alt="T02-01-kerberos-diagram" src="https://github.com/user-attachments/assets/a675a6d4-ca3b-41e3-95b4-901e0f140bec" />
+
 
 **Key points**
 - The **TGT** is signed with the **krbtgt key**. The **service ticket** is encrypted with the **service account's key**.
@@ -80,7 +96,11 @@
 **Evidence**
 
 > 📷 `T03-02-session-opened.png` — Meterpreter session 1 opened (192.168.77.60:4444 → 192.168.77.100:56426)
+<img width="900" height="299" alt="T03-02-session-opened" src="https://github.com/user-attachments/assets/ff6bcf1b-0504-4df9-8fcf-44915932f6d7" />
+
 > 📷 `T03-03-sysinfo-getuid.png` — sysinfo: WS-21-WIN11, Windows 11 24H2, domain WS08; getuid: WS-21-WIN11\Docker
+<img width="900" height="350" alt="T03-03-sysinfo-getuid" src="https://github.com/user-attachments/assets/d9db3f7f-598f-46aa-803b-308bf66282e7" />
+
 
 **Callback four-tuple:** `192.168.77.100:56426 → 192.168.77.60:4444`
 
@@ -105,8 +125,14 @@ setspn -T ws08.local -Q */*      # Get-ADUser wasn't available (no RSAT), so I u
 **Evidence**
 
 > 📷 `T04-02-domain-admins.png` — whoami + nltest + Domain Admins listing (Administrator, svc_backup)
+<img width="900" height="539" alt="T04-02-domain-admins" src="https://github.com/user-attachments/assets/edf5dcec-3e85-47c9-93ad-623181c6ec34" />
+
 > 📷 `T04-03-spn-list.png` — setspn output: the three service accounts and their SPNs
+<img width="900" height="600" alt="T04-03b-spn-list-full" src="https://github.com/user-attachments/assets/0955921d-e8db-4530-bdac-5719c9ef8cfe" />
+
 > 📷 `T04-03b-spn-list-full.png` — full setspn output for context
+<img width="900" height="538" alt="T04-03-spn-list" src="https://github.com/user-attachments/assets/c35e0c3b-2ee6-49f7-8b2a-e489fccfabd5" />
+
 
 **Results** (ignoring the automatic machine SPNs — `HOST/`, `TERMSRV/`, `WSMAN/`, `RestrictedKrbHost/`):
 
@@ -143,10 +169,20 @@ setspn -T ws08.local -Q */*      # Get-ADUser wasn't available (no RSAT), so I u
 **Evidence**
 
 > 📷 `T05-01-rubeus-roast.png` — Rubeus: Total kerberoastable users : 3
+<img width="900" height="448" alt="T05-01-rubeus-roast" src="https://github.com/user-attachments/assets/04ddacd0-30d2-4fe4-9bb5-360b60ed7a6b" />
+
 > 📷 `T05-01b-hash-svc-sql.png` — svc_sql $krb5tgs$23$ hash (RC4_HMAC, etype 23)
+<img width="900" height="495" alt="T05-01b-hash-svc-sql" src="https://github.com/user-attachments/assets/4805449e-5d8d-4f58-9f4e-2b3f2ead510b" />
+
 > 📷 `T05-01c-hash-svc-iis.png` — svc_iis $krb5tgs$23$ hash
+<img width="900" height="494" alt="T05-01c-hash-svc-iis" src="https://github.com/user-attachments/assets/2e4e35d5-b63c-4c61-8237-66d11f9e5205" />
+
 > 📷 `T05-01d-hash-svc-backup.png` — svc_backup $krb5tgs$23$ hash (the Domain Admin)
+<img width="900" height="567" alt="T05-01d-hash-svc-backup" src="https://github.com/user-attachments/assets/706196bb-9c59-4f3f-90f2-a8e89f5fb133" />
+
 > 📷 `T05-03-download-tgs.png` — meterpreter download of tgs.txt to Kali (7.14 KiB)
+<img width="900" height="239" alt="T05-03-download-tgs" src="https://github.com/user-attachments/assets/c7d677dd-9c4a-4e3b-9158-cbf798307c36" />
+
 
 **Captured hashes**
 
@@ -186,9 +222,17 @@ hashcat -m 13100 /tmp/tgs.txt --show
 **Evidence**
 
 > 📷 `T06-01-hashcat-cracked.png` — hashcat Status: Cracked, Recovered 3/3 (100%) Digests
+<img width="900" height="519" alt="T06-01-hashcat-cracked" src="https://github.com/user-attachments/assets/ee97ad2b-81ac-4a55-9300-6bb1c1d77beb" />
+
 > 📷 `T06-02a-show-svc-sql.png` — svc_sql = sunshine1!
+<img width="900" height="647" alt="T06-02a-show-svc-sql" src="https://github.com/user-attachments/assets/40fc2060-308f-4810-89dd-43375e73f2c9" />
+
 > 📷 `T06-02b-show-svc-iis.png` — svc_iis = chocolate1!
+<img width="900" height="621" alt="T06-02b-show-svc-iis" src="https://github.com/user-attachments/assets/e20e518d-7b8f-49f6-8006-5b4b5dbf3494" />
+
 > 📷 `T06-02c-show-svc-backup.png` — svc_backup = trustno1! (Domain Admin)
+<img width="900" height="694" alt="T06-02c-show-svc-backup" src="https://github.com/user-attachments/assets/3be93c1e-b0ce-436a-8a31-64a32131af4b" />
+
 
 **Results**
 
@@ -227,10 +271,20 @@ hashcat -m 13100 /tmp/tgs.txt --show
 **Evidence**
 
 > 📷 `T07-01-autoroute.png` — autoroute adds 192.168.77.0/24 via the session
+<img width="900" height="239" alt="T07-01-autoroute" src="https://github.com/user-attachments/assets/4b59f605-a77e-4e01-93f3-a20997e28ab5" />
+
 > 📷 `T07-01b-autoroute-list.png` — active routing table shows the route via Session 1
+<img width="900" height="302" alt="T07-01b-autoroute-list" src="https://github.com/user-attachments/assets/aee53a9e-0f4b-46db-8dd6-661cab6fbcdc" />
+
 > 📷 `T07-02-secretsdump.png` — DCSync dumping NTDS.dit secrets (krbtgt RID 502, svc_backup, etc.)
+<img width="900" height="823" alt="T07-02b-kerberos-keys" src="https://github.com/user-attachments/assets/b6639c90-9e15-4cf5-8b5b-e5c8f3f84f46" />
+
 > 📷 `T07-02b-kerberos-keys.png` — Kerberos keys grabbed: krbtgt aes256 and WS08-DC$ aes256
+<img width="1280" height="806" alt="T07-02-secretsdump" src="https://github.com/user-attachments/assets/1cedd57c-756d-4729-9ce2-8edfe22d9d5b" />
+
 > 📷 `T07-04-key-lines.png` — isolated krbtgt / WS08-DC$ / svc_backup key lines
+<img width="900" height="452" alt="T07-04-key-lines" src="https://github.com/user-attachments/assets/d7e92c88-f6b3-4d4d-b7ae-352069d769a3" />
+
 
 **Key material pulled**
 
@@ -269,8 +323,14 @@ hashcat -m 13100 /tmp/tgs.txt --show
 **Evidence**
 
 > 📷 `T08-02-ticketer-forge.png` — impacket-ticketer forges the AES256 golden ticket to Administrator.ccache
+<img width="900" height="562" alt="T08-02-ticketer-forge" src="https://github.com/user-attachments/assets/a897dbd3-f86d-40ee-bdf6-737841c0343e" />
+
 > 📷 `T08-03-describeticket.png` — describeTicket: Administrator, krbtgt/WS08.LOCAL, End 2036 (10-year lifetime), etype 18
+<img width="969" height="859" alt="T08-03-describeticket" src="https://github.com/user-attachments/assets/91b4e385-2346-48ef-b8e9-db5d786f0cb8" />
+
 > 📷 `T08-04-c-share-listing.png` — full DC C$ listing (Windows, inetpub, ProgramData, Users…) taken with NO credentials
+<img width="1248" height="541" alt="T08-04-c-share-listing" src="https://github.com/user-attachments/assets/b1b6f83f-2c29-4162-949d-7f25b6362b9f" />
+
 
 **Forged claims:** `-user-id 500` = RID 500 (built-in Administrator) · `-groups 512` = Domain Admins · `-aesKey` = the krbtgt key that signs the whole ticket · default lifetime = **10 years** (vs ~10 hours for a real TGT) — the glaring tell for defenders.
 
@@ -300,6 +360,8 @@ impacket-describeTicket Administrator_silver.ccache
 **Evidence**
 
 > 📷 `T09-03-describeticket-silver.png` — describeTicket: Service Name cifs/ws08-dc.ws08.local, etype 18 (aes256), Administrator, 10-year lifetime
+<img width="900" height="594" alt="T09-03-describeticket-silver" src="https://github.com/user-attachments/assets/f1b963af-0704-49a3-b0bc-6c8fc8b76ca2" />
+
 
 **Golden vs. Silver**
 
@@ -335,8 +397,15 @@ dir \\ws08-dc\c$\golden.txt
 **Evidence**
 
 > 📷 `T10-01-mimikatz-ptt.png` — "Golden ticket for 'Administrator @ ws08.local' successfully submitted for current session"
+<img width="983" height="776" alt="T10-01-mimikatz-ptt" src="https://github.com/user-attachments/assets/7f640530-4c66-42b8-8576-42c825d64def" />
+
 > 📷 `T10-02-klist-forged.png` — klist shows the injected ticket: Administrator@ws08.local, krbtgt/ws08.local, AES-256, End 12/8/2036
+<img width="900" height="815" alt="T10-02-klist-forged" src="https://github.com/user-attachments/assets/28f557fe-de64-4dc6-9c70-066d2ed1b3ac" />
+
+
 > 📷 `T10-03-golden-txt.png` — golden.txt (60 bytes) written to \\ws08-dc\c$ as the injected identity
+<img width="900" height="374" alt="T10-03-golden-txt" src="https://github.com/user-attachments/assets/dcd885af-c1c6-4746-9dc3-3c2106fe69ad" />
+
 
 > **Note:** the lab guide uses `/krbtgt:<NT hash>` (RC4), which this KDC rejects — I used `/aes256:<krbtgt aes256>`, same as Task 8.
 
@@ -363,8 +432,14 @@ net view \\ws08-dc /all
 **Evidence**
 
 > 📷 `T11-02-domain-admins-backdoor.png` — ws08backdoor created and added to Domain Admins (members: Administrator, svc_backup, ws08backdoor)
+<img width="900" height="623" alt="T11-02-domain-admins-backdoor" src="https://github.com/user-attachments/assets/b35fc889-92f3-4adf-8322-e39b9938c8b4" />
+
 > 📷 `T11-03-schtask-dc.png` — SYSTEM ONSTART task "WindowsUpdateCheck" created on ws08-dc, status Ready
+<img width="985" height="370" alt="T11-03-schtask-dc" src="https://github.com/user-attachments/assets/711d4241-6e30-43f4-ab42-afb7151ecff5" />
+
 > 📷 `T11-04-loot-action.png` — net view \\ws08-dc /all enumerates DC shares (ADMIN$, C$, IPC$, NETLOGON, SYSVOL)
+<img width="900" height="438" alt="T11-04-loot-action" src="https://github.com/user-attachments/assets/cbccded4-b946-44d5-a559-53a4e56522c4" />
+
 
 **Action → artifact map**
 
@@ -400,6 +475,8 @@ hostname      # ws08-dc
 **Evidence**
 
 > 📷 `T12-01-pth-session.png` — wmiexec with -hashes opens a shell on ws08-dc (whoami=ws08\svc_backup, hostname=ws08-dc) with no password
+<img width="989" height="400" alt="T12-01-pth-session" src="https://github.com/user-attachments/assets/9d00b099-9e7c-422d-873d-be5e9dc17c34" />
+
 
 **Why the NT hash is a password equivalent:** SMB/NTLM authentication derives its challenge-response directly from the NT hash, and the NT hash *is* also the RC4 Kerberos key — so a hash dumped once is a reusable password for every network service that accepts NTLM, until the account's password actually changes. The `:` before the hash is the empty-LM placeholder (`aad3b435…`); the full form is `LM:NT`. Unlike a forged ticket, pass-the-hash dies the moment the password is reset — real credentials have real kill switches.
 
@@ -419,6 +496,8 @@ wevtutil qe Security /q:"*[System[(EventID=4720 or EventID=4728 or EventID=4698)
 **Evidence**
 
 > 📷 `T13-01-hunt-result.png` — Event 4720 "A user account was created" for ws08backdoor — my own Task 11 backdoor, found in the DC's live Security log
+<img width="930" height="859" alt="T13-01-hunt-result" src="https://github.com/user-attachments/assets/d9abdda7-480f-46d6-b73c-a0150e514ea7" />
+
 
 ### Note 1 — Golden Ticket (ticket attack)
 - **Hypothesis:** a forged TGT produces service-ticket requests (4769) for an identity with **no preceding AS request (4768)**, often with an impossible (~10-year) ticket lifetime.
